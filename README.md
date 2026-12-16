@@ -13,7 +13,8 @@ UNSAID is a web + mobile platform that helps young people **express → regulate
 ```
 UNSAID/
 ├── README.md                   ← You are here
-├── docs/                       ← Original design documents (.docx)
+├── DEVLOG.md                   ← Technical progress & verification log
+├── backend/                    ← FastAPI backend + async LLM providers + tests
 └── design/
     ├── blueprint.md            ← Product, clinical-safety, AI/RAG & privacy blueprint
     ├── modes.md                ← Companion mode system (Care/Empathy/Rage/Angry/Sarcastic/Calm)

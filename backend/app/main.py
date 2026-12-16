@@ -4,6 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import chat, memory, user
 from app.core.config import settings
+from app.core.logging import configure_logging
+
+configure_logging()
 
 
 @asynccontextmanager

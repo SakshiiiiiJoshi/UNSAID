@@ -6,11 +6,14 @@ from datetime import datetime
 # --- Safety levels from safety.md ---
 SafetyLevel = Literal["low", "elevated", "urgent"]
 
-# --- Companion modes from blueprint.md ---
+# --- Companion modes (canonical modes.md + legacy blueprint aliases preserved) ---
 CompanionMode = Literal[
     "soft", "straight", "coach", "fire",
-    "sarcastic_light", "quiet", "rehearsal"
+    "sarcastic_light", "quiet", "rehearsal",
+    "care", "empathy", "rage", "angry", "sarcastic", "calm", "auto",
 ]
+
+ProviderName = Literal["gemini", "groq", "nvidia", "ollama"]
 
 
 class ChatMessage(BaseModel):
@@ -32,6 +35,12 @@ class ChatRequest(BaseModel):
     remember_session: bool = Field(
         True, description="False = 'Do not remember this chat' toggle"
     )
+    provider: Optional[ProviderName] = Field(
+        None, description="Optional explicit LLM provider override (no silent cross-cloud fallback)"
+    )
+    model: Optional[str] = Field(
+        None, max_length=120, description="Optional model identifier override for selected provider"
+    )
 
 
 class SafetyClassification(BaseModel):
@@ -39,9 +48,25 @@ class SafetyClassification(BaseModel):
     level: SafetyLevel
     triggered_flags: List[str] = Field(default_factory=list)
     override_mode: Optional[CompanionMode] = Field(
-        None, description="If urgent → forced to 'soft' Safe Mode"
+        None, description="If urgent -> forced Safe Mode"
     )
     show_crisis_bridge: bool = False
+
+
+class StructuredSafetyAssessment(BaseModel):
+    """Structured classifier schema returned by classifier models (no message text)."""
+    level: SafetyLevel = "low"
+    context_tags: List[str] = Field(default_factory=list)
+    disable_sarcasm: bool = False
+    recommended_mode: Optional[CompanionMode] = None
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class TokenUsageMetadata(BaseModel):
+    """Aggregate token metadata without conversation content."""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
 
 
 class ChatResponse(BaseModel):
@@ -49,6 +74,11 @@ class ChatResponse(BaseModel):
     reply: str
     mode_used: CompanionMode
     safety: SafetyClassification
+    provider_used: str = "deterministic_safe"
+    model_used: Optional[str] = None
+    inference_location: Literal["cloud", "on_device", "local_fallback"] = "local_fallback"
+    fallback_used: bool = False
+    usage: Optional[TokenUsageMetadata] = None
     privacy_receipt: Optional[dict] = Field(
         None, description="Populated after sensitive sessions"
     )
@@ -64,6 +94,7 @@ class CheckInRequest(BaseModel):
     safety: Literal["safe", "unsure", "unsafe"]
     note: Optional[str] = Field(None, max_length=500, description="Optional free text")
 
+
 class CheckInResponse(BaseModel):
     id: str
     mind: str
@@ -77,14 +108,24 @@ class CheckInResponse(BaseModel):
 
 class RehearsalSetup(BaseModel):
     """Setup for the Conversation Gym / Rehearsal mode."""
-    person: str = Field(..., description="e.g. friend, parent, professor, partner")
-    goal: str = Field(..., description="What the user wants to achieve")
+    person: str = Field(..., min_length=1, max_length=100, description="e.g. friend, parent, professor, partner")
+    goal: str = Field(..., min_length=1, max_length=500, description="What the user wants to achieve")
     emotional_intensity: int = Field(3, ge=1, le=5)
     feared_response: Optional[str] = Field(
-        None, description="What they fear the other person will say"
+        None, max_length=500, description="What they fear the other person will say"
     )
+    provider: Optional[ProviderName] = Field(
+        None, description="Optional explicit LLM provider override"
+    )
+    model: Optional[str] = Field(
+        None, max_length=120, description="Optional model identifier override"
+    )
+
 
 class RehearsalResponse(BaseModel):
     simulated_reply: str
     what_i_can_control: List[str]
     what_i_cannot_control: List[str]
+    provider_used: str = "deterministic_safe"
+    inference_location: Literal["cloud", "on_device", "local_fallback"] = "local_fallback"
+    fallback_used: bool = False

@@ -1,7 +1,7 @@
 # UNSAID — Dev Log & Technical Summary
 
-> Last updated: 25 Oct 2026  
-> Stack: FastAPI · PostgreSQL (asyncpg) · SQLAlchemy 2.0 async · Alembic · Gemini API (`google-genai`)
+> Last updated: 16 Dec 2026  
+> Stack: FastAPI · PostgreSQL (asyncpg) · SQLAlchemy 2.0 async · Alembic · Multi-Provider Async LLM Layer (Gemini, Groq, NVIDIA NIM, Local Ollama)
 
 ---
 
@@ -115,6 +115,33 @@ UNSAID/
 | `POST /chat/rehearsal` | Now generates dynamic simulation using Gemini (person/goal/intensity prompt) |
 | `config.py` | Added `GEMINI_MODEL` setting |
 
+### Session 5 — Phase 1: Zero-Budget Multi-Provider Architecture & Local Ollama
+**Added modular asynchronous LLM provider layer under `app/services/providers/` and verified local Ollama CPU inference.**
+
+**Live model verification (against provider `/models` and `/api/tags` catalogs):**
+- **Groq:** `openai/gpt-oss-120b` (primary chat) & `openai/gpt-oss-20b` (classification) verified available (`HTTP 200`).
+- **Gemini:** `gemini-3.8-flash` verified available (`store=False` preserved via `client.aio.interactions.create`).
+- **NVIDIA NIM:** `nvidia/nemotron-3.5-lightning-30b-a3b` verified in public catalog (`HTTP 200`); `NVIDIA_API_KEY` remains unset in local `.env` until populated by the developer.
+- **Ollama (local):** `http://127.0.0.1:11434` reachable (`HTTP 200`), `qwen2.5:3b` (`~1.93 GB`) verified installed.
+
+**What was built:**
+- `services/providers/base.py` — `BaseLLMProvider` ABC, `OpenAICompatibleProvider` shared async HTTP/SSE transport, typed error mapping (`401/403` auth, `429` rate limit, timeout, `404`/offline unavailable, malformed JSON/schema), bounded retries, and `TokenUsage`.
+- `services/providers/{gemini,groq,nvidia,ollama}_provider.py` — async implementations; `OllamaProvider` enforces `127.0.0.1`/`localhost`/`::1` only, `num_ctx=4096`, `num_predict<=512`, and `90.0s` CPU timeout.
+- `services/providers/factory.py` — explicit provider resolution (`ALLOWED_LLM_PROVIDERS`, `ALLOW_CLOUD_PROVIDERS`) with **zero silent cross-cloud fallback**.
+- `services/llm_service.py` — integrated provider factory, per-user/global numeric `UsageTracker` (zero conversation content stored), optional structured safety classification, post-generation `validate_response_safety()` + incremental sentence-boundary streaming validation, and deterministic safe/crisis fallback responses.
+- `core/logging.py` — `SecretRedactingFilter` scrubbing bearer tokens and provider API keys from log records.
+- `core/security.py` — replaced broken `passlib` + `bcrypt 5.0` combination with direct `bcrypt` hashing/verification.
+- `app/tests/` — 21 mocked pytest tests (`test_providers.py`, `test_llm_service_and_routes.py`) + 1 optional live Ollama test (`test_ollama_live.py`, gated by `RUN_LIVE_OLLAMA=1`).
+
+**Verified Local Ollama Performance (Arch Linux x86_64, AMD Ryzen 5 5600H CPU, ~16 GB RAM, `qwen2.5:3b`):**
+- Fictional non-streaming generation: `4.93s` (`4933.26 ms`) for `38` prompt tokens + `86` completion tokens (`124` total, ~17–18 tok/s).
+- Combined live generate + stream fictional test (`test_ollama_live.py`): `3.92s` (`PASSED`).
+- **Performance limitations:** Pure CPU inference (~17–18 tok/s) means a full 512-token reply takes ~28–30s; cold model loading into RAM adds initial startup latency, so `OLLAMA_TIMEOUT_SECONDS=90.0` and `OLLAMA_MAX_OUTPUT_TOKENS=512` are recommended defaults.
+
+**Remaining Phase 1/2 Limitations:**
+- PostgreSQL server is not running locally in this environment (`pg_isready` no response); DB migrations have been verified via `alembic upgrade head --sql` and runtime API tests via in-memory `aiosqlite`.
+- `Memory.retention` persistence & `7_days`-scoped `purge_expired_memories()` filter, timezone-aware `TIMESTAMPTZ` column migration, `CheckIn` persistence, `PrivacyReceipt` aggregation, `User.is_active` check, and frontend/RAG remain scheduled for later phases.
+
 ---
 
 ## API Endpoints (current)
@@ -182,10 +209,20 @@ uvicorn app.main:app --reload
 | Variable | Required | Default | Notes |
 |---|---|---|---|
 | `SECRET_KEY` | ✅ | — | Long random string for JWT signing |
-| `DATABASE_URL` | ✅ | `postgresql+asyncpg://unsaid:unsaid@localhost:5432/unsaid` | PostgreSQL only |
-| `GEMINI_API_KEY` | ✅ | — | Get from [aistudio.google.com](https://aistudio.google.com) |
-| `GEMINI_MODEL` | — | `gemini-3.8-flash` | Swap model without code changes |
-| `OPENAI_API_KEY` | — | — | Reserved, not wired yet |
+| `DATABASE_URL` | ✅ | `postgresql+asyncpg://unsaid:unsaid@localhost:5432/unsaid` | PostgreSQL runtime; `aiosqlite` in tests |
+| `LLM_PROVIDER` | — | `gemini` | `gemini`, `groq`, `nvidia`, or `ollama` |
+| `ALLOWED_LLM_PROVIDERS` | — | `["gemini","groq","nvidia","ollama"]` | Application-level provider allowlist |
+| `ALLOW_CLOUD_PROVIDERS` | — | `true` | Set `false` to restrict to local `ollama` |
+| `GEMINI_API_KEY` | — | — | Required when using `gemini` |
+| `GEMINI_MODEL` | — | `gemini-3.8-flash` | Verified Gemini model |
+| `GROQ_API_KEY` | — | — | Required when using `groq` |
+| `GROQ_MODEL` | — | `openai/gpt-oss-120b` | Primary Groq conversation model |
+| `GROQ_CLASSIFIER_MODEL` | — | `openai/gpt-oss-20b` | Groq structured classification model |
+| `NVIDIA_API_KEY` | — | — | Required when using `nvidia` (`NEMOTRON_API_KEY` alias accepted) |
+| `NVIDIA_MODEL` | — | `nvidia/nemotron-3.5-lightning-30b-a3b` | Configurable NVIDIA NIM Nemotron model |
+| `OLLAMA_ENABLED` | — | `true` | Optional local on-device inference (no API key) |
+| `OLLAMA_BASE_URL` | — | `http://127.0.0.1:11434` | Localhost-only enforced |
+| `OLLAMA_MODEL` | — | `qwen2.5:3b` | Default local Ollama model (`num_ctx=4096`, `num_predict<=512`, `90s` timeout) |
 | `BACKEND_CORS_ORIGINS` | — | `["http://localhost:3000"]` | Frontend origin(s) |
 
 ---
@@ -204,28 +241,27 @@ uvicorn app.main:app --reload
 | ✅ | User model | `id`, `username`, `hashed_password`, `public_key`, `is_active` |
 | ✅ | Memory model | `encrypted_data`, `encrypted_category`, `retention`, `owner_id` |
 | ✅ | JWT auth | Register, login, `get_current_user` dependency |
-| ✅ | Password hashing | bcrypt via passlib |
+| ✅ | Password hashing | Direct `bcrypt` hashing/verification |
 | ✅ | Memory Vault CRUD | Create, list, get, delete — server stores ciphertext only |
 | ✅ | Memory 7-day TTL function | `purge_expired_memories()` written |
-| ✅ | Gemini LLM integration | Real `call_llm()` with `store=False`, `gemini-3.8-flash` |
-| ✅ | Streaming LLM | `stream_llm()` + `POST /chat/stream` SSE endpoint |
-| ✅ | Safety router | Keyword classifier: `urgent` / `elevated` / `low` |
-| ✅ | 7 companion mode prompts | `soft`, `straight`, `coach`, `fire`, `sarcastic_light`, `quiet`, `rehearsal` |
-| ✅ | Rehearsal endpoint | Dynamic Gemini-generated simulation |
+| ✅ | Multi-provider LLM layer | Async `Gemini`, `Groq`, `NVIDIA NIM`, and local `Ollama` (`qwen2.5:3b`) |
+| ✅ | Streaming LLM | `stream_chat_response()` + `POST /chat/stream` SSE with safety validation |
+| ✅ | Safety router + output filter | Keyword + optional structured classifier + post-generation validation |
+| ✅ | Companion mode prompts | Mode prompts + `tone_intensity` + safety overrides |
+| ✅ | Rehearsal endpoint | Safety-checked simulation via provider factory |
 | ✅ | Universal LLM guardrail | No diagnosis, no meds, prompt injection protection |
 | ✅ | Pydantic schemas | Chat, User, Memory, CheckIn, Rehearsal |
+| ✅ | Privacy-safe logging | `SecretRedactingFilter` in `core/logging.py` (no message/secret logging) |
+| ✅ | Automated test suite | Mocked provider/safety/route suite + optional live Ollama test |
 | ❌ | CheckIn DB persistence | `/checkin` accepts requests but saves nothing |
 | ❌ | CheckIn model | No `CheckIn` SQLAlchemy model or migration yet |
 | ❌ | Weekly pattern view | Needs persisted check-ins first |
-| ❌ | Memory TTL scheduler | `purge_expired_memories()` exists but never called — needs APScheduler/Celery |
+| ❌ | Memory TTL scheduler | `purge_expired_memories()` exists but never called — needs scheduler + `retention` filter |
 | ❌ | Privacy receipt (real data) | `build_privacy_receipt()` returns stub `stored=0, deleted=0` |
-| ❌ | RAG pipeline | `rag_pipeline.py` is empty; LangChain + LlamaIndex in deps |
+| ❌ | RAG pipeline | `rag_pipeline.py` is empty (scheduled for Phase 4) |
 | ❌ | Multi-device sync | `public_key` column exists but no key exchange logic |
-| ❌ | Logging setup | `core/logging.py` is an empty file |
-| ❌ | Tests | `conftest.py` exists but zero test cases written |
-| ❌ | ML safety classifier | Current safety router is keyword-only; needs a real classifier |
 | ❌ | Blank Mode endpoint | Designed in `features.md`; not started |
-| ❌ | "Do not remember" toggle | `remember_session` field exists in schema; not enforced server-side |
+| ❌ | "Do not remember" toggle | `remember_session` suppresses history; no session receipt yet |
 | ❌ | Anti-dependency guardrails | Designed; not implemented in prompts yet |
 
 ### Frontend

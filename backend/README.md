@@ -4,10 +4,10 @@ Privacy-first mental health companion API built with Python, FastAPI, and LLM in
 
 ## Tech Stack
 - **Framework**: FastAPI (Python 3)
-- **Database**: SQLite (local) / PostgreSQL (production) via SQLAlchemy
-- **Validation & Config**: Pydantic
-- **Security**: JWT Authentication (python-jose), Password Hashing (passlib + bcrypt)
-- **AI/LLM Integration**: Designed for LangChain / LlamaIndex / OpenAI
+- **Database**: PostgreSQL (`asyncpg`) via SQLAlchemy 2.0 async + Alembic migrations (with `aiosqlite` in-memory for tests)
+- **Validation & Config**: Pydantic v2 / `pydantic-settings`
+- **Security**: JWT Authentication (`python-jose`), Password Hashing (`bcrypt`)
+- **AI/LLM Providers**: Modular async provider layer (`Gemini`, `Groq`, `NVIDIA NIM`, and local `Ollama`) — no silent cross-cloud fallback, deterministic safe responses on failure
 
 ## Core Architecture & Features
 
@@ -61,11 +61,18 @@ backend/
 3. **Environment Variables**:
    Copy `.env.example` to `.env` (if available) and configure your `SECRET_KEY` and LLM API keys (e.g., `OPENAI_API_KEY`).
 
-4. **Run the server**:
+4. **Run database migrations & start the server**:
    ```bash
+   alembic upgrade head
    uvicorn app.main:app --reload
    ```
-   *Note: The SQLite database and tables will be automatically created upon startup.*
+
+5. **Run tests**:
+   ```bash
+   pytest -v
+   # Optional live local Ollama test (requires Ollama running with qwen2.5:3b):
+   RUN_LIVE_OLLAMA=1 pytest app/tests/test_ollama_live.py -v
+   ```
 
 5. **API Documentation**:
    Once running, visit `http://localhost:8000/docs` to view the interactive Swagger UI and test the endpoints.
