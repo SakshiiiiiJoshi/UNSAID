@@ -38,6 +38,7 @@ from app.services.safety import build_help_now_response
 router = APIRouter()
 
 
+@router.post("", response_model=ChatResponse, include_in_schema=False)
 @router.post("/", response_model=ChatResponse)
 async def chat_interaction(
     request: ChatRequest,

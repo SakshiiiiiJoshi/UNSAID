@@ -29,6 +29,7 @@ from app.services.memory_vault import (
 router = APIRouter()
 
 
+@router.post("", response_model=MemoryOut, status_code=201, include_in_schema=False)
 @router.post("/", response_model=MemoryOut, status_code=201)
 async def save_memory(
     memory_in: MemoryCreate,
@@ -39,6 +40,7 @@ async def save_memory(
     return await create_memory(db, memory_in, current_user.id)
 
 
+@router.get("", response_model=List[MemoryOut], include_in_schema=False)
 @router.get("/", response_model=List[MemoryOut])
 async def list_memories(
     skip: int = 0,
@@ -82,6 +84,7 @@ async def trigger_expired_purge(
     return {"purged_count": purged}
 
 
+@router.delete("", status_code=200, include_in_schema=False)
 @router.delete("/", status_code=200)
 async def clear_vault(
     crypto_deleted: bool = False,

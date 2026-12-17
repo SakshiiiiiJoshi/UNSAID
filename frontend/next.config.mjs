@@ -8,6 +8,9 @@ const BACKEND_INTERNAL_URL = (
 export default function nextConfig(phase) {
   return {
     reactStrictMode: true,
+    // Keep trailing slashes intact on proxied FastAPI endpoints (/api/v1/chat/, /api/v1/memory/)
+    // so Next.js does not emit 308 -> FastAPI 307 cross-origin redirects that strip Authorization.
+    skipTrailingSlashRedirect: true,
     // Keep dev server compilation isolated from `next build` output so
     // running `pnpm build` never corrupts a live `pnpm dev` session.
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
