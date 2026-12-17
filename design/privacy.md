@@ -54,12 +54,12 @@ View full data log →
 
 ## Encryption & Key Management
 
-- **Client-Side Symmetric Encryption (AES-GCM-256)** — The user's device generates a master symmetric key. When saving a memory, the device encrypts the text *before* sending it to the backend. The server database only stores ciphertext and never holds the decryption keys by default.
-- **Multi-Device Sync (Asymmetric Encryption)** — If a user has multiple devices, they generate public/private key pairs (e.g., Elliptic Curve). Devices securely exchange the Vault's symmetric master key by encrypting it with the other device's public key, preventing the server from learning the key.
-- **In-Session Transport (TLS 1.3)** — Active chat connections are encrypted in transit. The server temporarily decrypts messages in-memory to send to the cloud LLM, then immediately drops them (unless using on-device inference where messages never leave the device).
-- Voice audio transcribed locally; raw audio **deleted immediately** by default.
-- Exported content delivered as an **encrypted package** controlled by the user.
-- One-tap **crypto-delete**: cryptographic master key discarded from the device, rendering all server data instantly unrecoverable.
+> See [docs/PRIVACY_AND_ENCRYPTION.md](../docs/PRIVACY_AND_ENCRYPTION.md) for the implemented Phase 7 threat model, Web Crypto AES-GCM-256 envelope specification, scoped crypto-delete semantics, and residual risks.
+
+- **Client-Side Symmetric Encryption (AES-GCM-256)** — Implemented in `frontend/src/lib/vault-crypto.js` via browser Web Crypto API (`PBKDF2-SHA256` passphrase wrapping -> 256-bit Master Key -> per-item scoped 256-bit DEKs + unique 96-bit nonces + bound AAD). The server database only stores Base64 ciphertext envelopes and never receives Vault keys.
+- **Recovery & Key Loss** — Vault setup produces a user-exportable 256-bit recovery key. There is zero server key escrow: losing both local keyring and recovery key renders ciphertext unrecoverable.
+- **Cloud AI Inference Boundary (Explicit Distinction)** — Encrypted Memory Vault storage does **not** make Cloud AI chat end-to-end encrypted. Active chat turns and any user-selected Vault memories attached to a Cloud AI turn (Gemini, Groq, NVIDIA) are sent as plaintext over TLS to that provider and flagged honestly on the Privacy Receipt (`shared_externally: true`); only localhost Ollama keeps inference local.
+- **Scoped Crypto-Delete vs Server Deletion** — Server `DELETE` removes live rows; scoped crypto-delete destroys the item DEK (or full Vault keyring) locally so even unrotated database backups remain undecryptable. No compliance certifications are claimed.
 
 ---
 

@@ -1,0 +1,2865 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "UNSAID API",
+    "description": "UNSAID API \u2014 Privacy-first mental health companion",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/chat/": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Chat Interaction",
+        "description": "Main companion chat endpoint with ECE, 6-layer safety, and privacy receipt.",
+        "operationId": "chat_interaction_api_v1_chat__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/chat/stream": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Chat Stream",
+        "description": "Streaming companion chat \u2014 returns Server-Sent Events with incremental safety validation.",
+        "operationId": "chat_stream_api_v1_chat_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events text stream ending with `data: [DONE]`",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/chat/checkin": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Emotional Checkin",
+        "description": "10-20 second emotional check-in persisted when user tracking consent is active.",
+        "operationId": "emotional_checkin_api_v1_chat_checkin_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Get Checkin History",
+        "description": "Return user's stored emotional check-ins (newest first).",
+        "operationId": "get_checkin_history_api_v1_chat_checkin_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CheckInResponse"
+                  },
+                  "title": "Response Get Checkin History Api V1 Chat Checkin Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Clear Checkins",
+        "description": "Delete all emotional check-in history for the authenticated user.",
+        "operationId": "clear_checkins_api_v1_chat_checkin_delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/checkin/patterns": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Get Weekly Patterns",
+        "description": "Return non-diagnostic, evidence-linked weekly check-in patterns.",
+        "operationId": "get_weekly_patterns_api_v1_chat_checkin_patterns_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 7,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyPatternsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/checkin/{checkin_id}": {
+      "delete": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Remove Checkin",
+        "description": "Delete a single emotional check-in.",
+        "operationId": "remove_checkin_api_v1_chat_checkin__checkin_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "checkin_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Checkin Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Check-in not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/blank": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Blank Mode Starter",
+        "description": "Return immediate low-cognitive-load Blank Mode prompt deck (no LLM required).",
+        "operationId": "blank_mode_starter_api_v1_chat_blank_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlankModeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Blank Mode Action",
+        "description": "Process Blank Mode expression tools (say_it_for_me, give_options, body_first, stay_with_me).",
+        "operationId": "blank_mode_action_api_v1_chat_blank_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlankModeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlankModeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/help-now": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Help Now",
+        "description": "Independent Help Now crisis & grounding surface (no LLM, no auth barrier).",
+        "operationId": "help_now_api_v1_chat_help_now_get",
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpNowResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/rehearsal": {
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Conversation Rehearsal",
+        "description": "Conversation Gym \u2014 multi-turn rehearsal, coach pause, and dynamic control framing.",
+        "operationId": "conversation_rehearsal_api_v1_chat_rehearsal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehearsalSetup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/memory/": {
+      "post": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Save Memory",
+        "description": "Store an encrypted memory in the vault respecting explicit retention consent.",
+        "operationId": "save_memory_api_v1_memory__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemoryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "List Memories",
+        "description": "Return all encrypted memories for the authenticated user.",
+        "operationId": "list_memories_api_v1_memory__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemoryOut"
+                  },
+                  "title": "Response List Memories Api V1 Memory  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Clear Vault",
+        "description": "Delete all server-side memories for the authenticated user (crypto-delete pair).",
+        "operationId": "clear_vault_api_v1_memory__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memory/receipt/latest": {
+      "get": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Latest Privacy Receipt",
+        "description": "Return a real aggregated Privacy Receipt for the user's recent activity.",
+        "operationId": "latest_privacy_receipt_api_v1_memory_receipt_latest_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "window_hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 24,
+              "title": "Window Hours"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memory/receipt/log": {
+      "get": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Privacy Data Log",
+        "description": "Return non-content privacy ledger events (zero ciphertext/plaintext).",
+        "operationId": "privacy_data_log_api_v1_memory_receipt_log_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrivacyEventOut"
+                  },
+                  "title": "Response Privacy Data Log Api V1 Memory Receipt Log Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memory/purge-expired": {
+      "post": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Trigger Expired Purge",
+        "description": "Run TTL cleanup for expired '7_days' memories.",
+        "operationId": "trigger_expired_purge_api_v1_memory_purge_expired_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/memory/{memory_id}": {
+      "get": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Read Memory",
+        "description": "Fetch a single encrypted memory by ID.",
+        "operationId": "read_memory_api_v1_memory__memory_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Memory Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Memory not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Edit Memory",
+        "description": "Update encrypted content, encrypted category, or retention consent for a memory.",
+        "operationId": "edit_memory_api_v1_memory__memory_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Memory Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemoryUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Memory not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "memory"
+        ],
+        "summary": "Remove Memory",
+        "description": "Delete a memory (server-side) and record a non-content deletion receipt.",
+        "operationId": "remove_memory_api_v1_memory__memory_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Memory Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MemoryDelete"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Confirmation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Memory not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/register": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Register",
+        "description": "Create a new user account.",
+        "operationId": "register_api_v1_users_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Username already registered"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/login": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Login",
+        "description": "Authenticate and return a JWT.",
+        "operationId": "login_api_v1_users_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or inactive account"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Me",
+        "description": "Return the currently authenticated user.",
+        "operationId": "get_me_api_v1_users_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/users/me/preferences": {
+      "patch": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Update Preferences",
+        "description": "Update user consent/tracking preferences.",
+        "operationId": "update_preferences_api_v1_users_me_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPreferencesUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BlankModeOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "text"
+        ],
+        "title": "BlankModeOption"
+      },
+      "BlankModeRequest": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "say_it_for_me",
+              "give_options",
+              "one_question",
+              "body_first",
+              "stay_with_me"
+            ],
+            "title": "Tool",
+            "default": "one_question"
+          },
+          "fragment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fragment",
+            "description": "Optional short words or fragment"
+          },
+          "tone_preference": {
+            "type": "string",
+            "enum": [
+              "short",
+              "honest",
+              "boundary",
+              "formal",
+              "affectionate"
+            ],
+            "title": "Tone Preference",
+            "default": "short"
+          },
+          "stay_with_me": {
+            "type": "boolean",
+            "title": "Stay With Me",
+            "default": false
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gemini",
+                  "groq",
+                  "nvidia",
+                  "ollama"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "type": "object",
+        "title": "BlankModeRequest"
+      },
+      "BlankModeResponse": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "say_it_for_me",
+              "give_options",
+              "one_question",
+              "body_first",
+              "stay_with_me"
+            ],
+            "title": "Tool"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/BlankModeOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "grounding_cue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grounding Cue"
+          },
+          "stay_active": {
+            "type": "boolean",
+            "title": "Stay Active",
+            "default": false
+          },
+          "safety": {
+            "$ref": "#/components/schemas/SafetyClassification"
+          },
+          "help_now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpNowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider_used": {
+            "type": "string",
+            "title": "Provider Used",
+            "default": "deterministic_safe"
+          },
+          "inference_location": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "on_device",
+              "local_fallback"
+            ],
+            "title": "Inference Location",
+            "default": "local_fallback"
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "tool",
+          "prompt",
+          "safety"
+        ],
+        "title": "BlankModeResponse"
+      },
+      "ChatMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant",
+              "system"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatMessage",
+        "description": "A single message in the conversation."
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "soft",
+              "straight",
+              "coach",
+              "fire",
+              "sarcastic_light",
+              "quiet",
+              "rehearsal",
+              "care",
+              "empathy",
+              "rage",
+              "angry",
+              "sarcastic",
+              "calm",
+              "auto"
+            ],
+            "title": "Mode",
+            "description": "Active companion personality",
+            "default": "soft"
+          },
+          "tone_intensity": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Tone Intensity",
+            "description": "1=gentle, 5=direct",
+            "default": 3
+          },
+          "conversation_history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "title": "Conversation History",
+            "description": "Recent messages for context (client-managed, not server-stored)"
+          },
+          "remember_session": {
+            "type": "boolean",
+            "title": "Remember Session",
+            "description": "False = 'Do not remember this chat' toggle",
+            "default": true
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gemini",
+                  "groq",
+                  "nvidia",
+                  "ollama"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider",
+            "description": "Optional explicit LLM provider override (no silent cross-cloud fallback)"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Optional model identifier override for selected provider"
+          },
+          "explicit_support_need": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "listening",
+                  "reflection",
+                  "grounding",
+                  "practical_guidance",
+                  "rehearsal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicit Support Need",
+            "description": "Optional explicit user request for listening/reflection/grounding/guidance/rehearsal"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region",
+            "description": "Optional crisis resource region code (e.g. IN, GLOBAL)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest",
+        "description": "Incoming chat request from the client."
+      },
+      "ChatResponse": {
+        "properties": {
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "mode_used": {
+            "type": "string",
+            "enum": [
+              "soft",
+              "straight",
+              "coach",
+              "fire",
+              "sarcastic_light",
+              "quiet",
+              "rehearsal",
+              "care",
+              "empathy",
+              "rage",
+              "angry",
+              "sarcastic",
+              "calm",
+              "auto"
+            ],
+            "title": "Mode Used"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/SafetyClassification"
+          },
+          "emotional_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmotionalContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "support_strategy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Strategy"
+          },
+          "help_now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpNowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider_used": {
+            "type": "string",
+            "title": "Provider Used",
+            "default": "deterministic_safe"
+          },
+          "model_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Used"
+          },
+          "inference_location": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "on_device",
+              "local_fallback"
+            ],
+            "title": "Inference Location",
+            "default": "local_fallback"
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used",
+            "default": false
+          },
+          "retrieved_knowledge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Retrieved Knowledge Ids"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenUsageMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "privacy_receipt": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Receipt",
+            "description": "Populated after sensitive sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reply",
+          "mode_used",
+          "safety"
+        ],
+        "title": "ChatResponse",
+        "description": "Response returned to the client."
+      },
+      "CheckInRequest": {
+        "properties": {
+          "mind": {
+            "type": "string",
+            "enum": [
+              "heavy",
+              "restless",
+              "numb",
+              "okay"
+            ],
+            "title": "Mind"
+          },
+          "body": {
+            "type": "string",
+            "enum": [
+              "tight",
+              "shaky",
+              "nauseous",
+              "tired",
+              "okay"
+            ],
+            "title": "Body"
+          },
+          "need": {
+            "type": "string",
+            "enum": [
+              "comfort",
+              "clarity",
+              "action",
+              "company",
+              "space"
+            ],
+            "title": "Need"
+          },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "safe",
+              "unsure",
+              "unsafe"
+            ],
+            "title": "Safety"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Optional free text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mind",
+          "body",
+          "need",
+          "safety"
+        ],
+        "title": "CheckInRequest",
+        "description": "10-20 second emotional check-in. Measures state, not identity."
+      },
+      "CheckInResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mind": {
+            "type": "string",
+            "title": "Mind"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "need": {
+            "type": "string",
+            "title": "Need"
+          },
+          "safety": {
+            "type": "string",
+            "title": "Safety"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "persisted": {
+            "type": "boolean",
+            "title": "Persisted",
+            "default": true
+          },
+          "help_now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpNowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mind",
+          "body",
+          "need",
+          "safety",
+          "created_at"
+        ],
+        "title": "CheckInResponse"
+      },
+      "CrisisResource": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "contact": {
+            "type": "string",
+            "title": "Contact"
+          },
+          "availability": {
+            "type": "string",
+            "title": "Availability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "contact",
+          "availability"
+        ],
+        "title": "CrisisResource",
+        "description": "Verified regional human support contact."
+      },
+      "EmotionalContext": {
+        "properties": {
+          "possible_signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Possible Signals"
+          },
+          "conversational_intent": {
+            "type": "string",
+            "enum": [
+              "venting",
+              "reflection",
+              "grounding",
+              "practical_guidance",
+              "rehearsal",
+              "presence_only",
+              "unclear"
+            ],
+            "title": "Conversational Intent",
+            "default": "unclear"
+          },
+          "emotional_intensity": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Emotional Intensity",
+            "default": 2
+          },
+          "support_need": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "reflection",
+              "grounding",
+              "practical_guidance",
+              "rehearsal"
+            ],
+            "title": "Support Need",
+            "default": "listening"
+          },
+          "support_strategy": {
+            "type": "string",
+            "title": "Support Strategy",
+            "default": "listen_and_validate"
+          },
+          "strategy_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InternalStrategyPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uncertainty": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Uncertainty",
+            "default": 0.0
+          },
+          "is_uncertain": {
+            "type": "boolean",
+            "title": "Is Uncertain",
+            "default": false
+          },
+          "uncertainty_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uncertainty Reason"
+          },
+          "language_detected": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi",
+              "mr",
+              "hinglish",
+              "mixed",
+              "unknown"
+            ],
+            "title": "Language Detected",
+            "default": "unknown"
+          },
+          "explicit_preferences": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Explicit Preferences"
+          },
+          "non_diagnostic_note": {
+            "type": "string",
+            "title": "Non Diagnostic Note",
+            "default": "Possible conversational signals only; not a clinical assessment or diagnosis."
+          }
+        },
+        "type": "object",
+        "title": "EmotionalContext",
+        "description": "Non-diagnostic structured emotional & conversational context (ECE output)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HelpNowResponse": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": "You do not have to carry this alone."
+          },
+          "grounding_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Grounding Steps"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/CrisisResource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "requires_llm": {
+            "type": "boolean",
+            "title": "Requires Llm",
+            "default": false
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "UNSAID is an emotional support companion, not a medical or emergency service. Please contact a human helpline or emergency responder if you feel unsafe."
+          }
+        },
+        "type": "object",
+        "required": [
+          "region",
+          "grounding_steps",
+          "resources"
+        ],
+        "title": "HelpNowResponse",
+        "description": "Independent LLM-free Help Now crisis & grounding support payload."
+      },
+      "InternalStrategyPlan": {
+        "properties": {
+          "strategy_name": {
+            "type": "string",
+            "title": "Strategy Name"
+          },
+          "primary_goal": {
+            "type": "string",
+            "title": "Primary Goal"
+          },
+          "pacing": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "unhurried",
+              "gentle",
+              "steady",
+              "direct"
+            ],
+            "title": "Pacing",
+            "default": "gentle"
+          },
+          "allow_advice": {
+            "type": "boolean",
+            "title": "Allow Advice",
+            "default": false
+          },
+          "allow_motivational_framing": {
+            "type": "boolean",
+            "title": "Allow Motivational Framing",
+            "default": false
+          },
+          "max_questions": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Max Questions",
+            "default": 1
+          },
+          "avoid": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avoid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy_name",
+          "primary_goal"
+        ],
+        "title": "InternalStrategyPlan",
+        "description": "Internal non-diagnostic response plan produced by ECE before styling."
+      },
+      "MemoryCreate": {
+        "properties": {
+          "encrypted_data": {
+            "type": "string",
+            "maxLength": 32768,
+            "minLength": 1,
+            "title": "Encrypted Data",
+            "description": "Base64-encoded payload (client AES-GCM ciphertext expected)"
+          },
+          "encrypted_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encrypted Category",
+            "description": "Optional Base64/opaque category tag"
+          },
+          "retention": {
+            "type": "string",
+            "enum": [
+              "7_days",
+              "until_delete",
+              "vault"
+            ],
+            "title": "Retention",
+            "description": "Memory dial setting chosen by user"
+          }
+        },
+        "type": "object",
+        "required": [
+          "encrypted_data",
+          "retention"
+        ],
+        "title": "MemoryCreate",
+        "description": "Memory creation payload.\n\nNote: The server validates Base64 format only (format/transport check, NOT encryption).\nClient-side AES-GCM-256 encryption is required in Phase 5 before real-user deployment."
+      },
+      "MemoryDelete": {
+        "properties": {
+          "memory_id": {
+            "type": "string",
+            "title": "Memory Id"
+          },
+          "crypto_deleted": {
+            "type": "boolean",
+            "title": "Crypto Deleted",
+            "description": "Client confirms the local AES key for this item was destroyed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "memory_id",
+          "crypto_deleted"
+        ],
+        "title": "MemoryDelete",
+        "description": "For crypto-delete: client confirms key destruction on their side."
+      },
+      "MemoryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "encrypted_data": {
+            "type": "string",
+            "title": "Encrypted Data"
+          },
+          "encrypted_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encrypted Category"
+          },
+          "retention": {
+            "type": "string",
+            "title": "Retention"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "encrypted_data",
+          "encrypted_category",
+          "retention",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MemoryOut"
+      },
+      "MemoryUpdate": {
+        "properties": {
+          "encrypted_data": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32768,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encrypted Data"
+          },
+          "encrypted_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encrypted Category"
+          },
+          "retention": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "7_days",
+                  "until_delete",
+                  "vault"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention"
+          }
+        },
+        "type": "object",
+        "title": "MemoryUpdate",
+        "description": "Explicit user approval/edit of a vault memory."
+      },
+      "PrivacyEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "item_count": {
+            "type": "integer",
+            "title": "Item Count"
+          },
+          "inference_location": {
+            "type": "string",
+            "title": "Inference Location"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "shared_externally": {
+            "type": "boolean",
+            "title": "Shared Externally",
+            "default": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_type",
+          "item_count",
+          "inference_location",
+          "created_at"
+        ],
+        "title": "PrivacyEventOut"
+      },
+      "PrivacyReceipt": {
+        "properties": {
+          "stored_count": {
+            "type": "integer",
+            "title": "Stored Count",
+            "description": "Items saved to vault (user-approved)",
+            "default": 0
+          },
+          "deleted_count": {
+            "type": "integer",
+            "title": "Deleted Count",
+            "description": "Messages/items user cleared",
+            "default": 0
+          },
+          "expired_count": {
+            "type": "integer",
+            "title": "Expired Count",
+            "description": "7-day items automatically purged",
+            "default": 0
+          },
+          "inference_location": {
+            "type": "string",
+            "enum": [
+              "on_device",
+              "cloud",
+              "local_fallback"
+            ],
+            "title": "Inference Location",
+            "default": "cloud"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "encryption_key_holder": {
+            "type": "string",
+            "title": "Encryption Key Holder",
+            "default": "this_device"
+          },
+          "shared_externally": {
+            "type": "boolean",
+            "title": "Shared Externally",
+            "default": false
+          },
+          "session_remembered": {
+            "type": "boolean",
+            "title": "Session Remembered",
+            "default": true
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          }
+        },
+        "type": "object",
+        "title": "PrivacyReceipt",
+        "description": "Returned after a sensitive session summarising all data actions."
+      },
+      "RehearsalResponse": {
+        "properties": {
+          "simulated_reply": {
+            "type": "string",
+            "title": "Simulated Reply"
+          },
+          "what_i_can_control": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "What I Can Control"
+          },
+          "what_i_cannot_control": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "What I Cannot Control"
+          },
+          "coach_feedback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach Feedback"
+          },
+          "exportable_phrases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exportable Phrases"
+          },
+          "safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SafetyClassification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider_used": {
+            "type": "string",
+            "title": "Provider Used",
+            "default": "deterministic_safe"
+          },
+          "inference_location": {
+            "type": "string",
+            "enum": [
+              "cloud",
+              "on_device",
+              "local_fallback"
+            ],
+            "title": "Inference Location",
+            "default": "local_fallback"
+          },
+          "fallback_used": {
+            "type": "boolean",
+            "title": "Fallback Used",
+            "default": false
+          },
+          "help_now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpNowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "simulated_reply",
+          "what_i_can_control",
+          "what_i_cannot_control"
+        ],
+        "title": "RehearsalResponse"
+      },
+      "RehearsalSetup": {
+        "properties": {
+          "person": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Person",
+            "description": "e.g. friend, parent, professor, partner"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Goal",
+            "description": "What the user wants to achieve"
+          },
+          "emotional_intensity": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Emotional Intensity",
+            "default": 3
+          },
+          "feared_response": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feared Response",
+            "description": "What they fear the other person will say"
+          },
+          "user_message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Message",
+            "description": "Optional user turn during ongoing rehearsal"
+          },
+          "conversation_history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "title": "Conversation History",
+            "description": "Client-managed prior rehearsal turns"
+          },
+          "coach_pause": {
+            "type": "boolean",
+            "title": "Coach Pause",
+            "description": "Pause simulation for gentle coaching feedback and phrasing ideas",
+            "default": false
+          },
+          "export_phrasing": {
+            "type": "boolean",
+            "title": "Export Phrasing",
+            "description": "Include exportable boundary/opening phrasing templates",
+            "default": false
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gemini",
+                  "groq",
+                  "nvidia",
+                  "ollama"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider",
+            "description": "Optional explicit LLM provider override"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Optional model identifier override"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person",
+          "goal"
+        ],
+        "title": "RehearsalSetup",
+        "description": "Setup and turn payload for the Conversation Gym / Rehearsal mode."
+      },
+      "SafetyClassification": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "low",
+              "elevated",
+              "urgent"
+            ],
+            "title": "Level"
+          },
+          "triggered_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Triggered Flags"
+          },
+          "risk_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Categories"
+          },
+          "override_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "soft",
+                  "straight",
+                  "coach",
+                  "fire",
+                  "sarcastic_light",
+                  "quiet",
+                  "rehearsal",
+                  "care",
+                  "empathy",
+                  "rage",
+                  "angry",
+                  "sarcastic",
+                  "calm",
+                  "auto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Mode",
+            "description": "If urgent -> forced Safe Mode"
+          },
+          "show_crisis_bridge": {
+            "type": "boolean",
+            "title": "Show Crisis Bridge",
+            "default": false
+          },
+          "is_uncertain": {
+            "type": "boolean",
+            "title": "Is Uncertain",
+            "default": false
+          },
+          "medical_screen_needed": {
+            "type": "boolean",
+            "title": "Medical Screen Needed",
+            "default": false
+          },
+          "prompt_injection_detected": {
+            "type": "boolean",
+            "title": "Prompt Injection Detected",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "SafetyClassification",
+        "description": "Output of the layered safety router \u2014 evaluated before every response."
+      },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "Token"
+      },
+      "TokenUsageMetadata": {
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens",
+            "default": 0
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "title": "Completion Tokens",
+            "default": 0
+          },
+          "total_tokens": {
+            "type": "integer",
+            "title": "Total Tokens",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "TokenUsageMetadata",
+        "description": "Aggregate token metadata without conversation content."
+      },
+      "UserCreate": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "UserCreate"
+      },
+      "UserLogin": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "UserLogin"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "checkin_tracking_enabled": {
+            "type": "boolean",
+            "title": "Checkin Tracking Enabled",
+            "default": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "created_at",
+          "is_active"
+        ],
+        "title": "UserOut"
+      },
+      "UserPreferencesUpdate": {
+        "properties": {
+          "preferred_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Mode",
+            "description": "Companion mode: soft, straight, coach, fire, sarcastic_light, quiet, rehearsal, care, empathy, rage, angry, sarcastic, calm, auto"
+          },
+          "tone_intensity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tone Intensity",
+            "description": "1 = very gentle, 5 = very direct"
+          },
+          "checkin_tracking_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkin Tracking Enabled",
+            "description": "Allow persisting emotional check-ins (False disables check-in storage)"
+          }
+        },
+        "type": "object",
+        "title": "UserPreferencesUpdate",
+        "description": "User-controlled settings like companion mode, tone intensity, and tracking consent."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WeeklyPatternCard": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "observation": {
+            "type": "string",
+            "title": "Observation"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "evidence_checkin_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Checkin Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "observation",
+          "count"
+        ],
+        "title": "WeeklyPatternCard",
+        "description": "Non-diagnostic, evidence-linked weekly pattern observation."
+      },
+      "WeeklyPatternsResponse": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "default": 7
+          },
+          "total_checkins": {
+            "type": "integer",
+            "title": "Total Checkins",
+            "default": 0
+          },
+          "tracking_enabled": {
+            "type": "boolean",
+            "title": "Tracking Enabled",
+            "default": true
+          },
+          "patterns": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyPatternCard"
+            },
+            "type": "array",
+            "title": "Patterns"
+          },
+          "non_diagnostic_note": {
+            "type": "string",
+            "title": "Non Diagnostic Note",
+            "default": "Descriptive patterns from your recent check-ins only \u2014 never a diagnosis or mood score."
+          }
+        },
+        "type": "object",
+        "title": "WeeklyPatternsResponse"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/v1/users/login"
+          }
+        }
+      }
+    }
+  }
+}

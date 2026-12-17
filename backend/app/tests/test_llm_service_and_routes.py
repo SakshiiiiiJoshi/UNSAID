@@ -291,3 +291,22 @@ async def test_existing_auth_memory_and_chat_routes_preserved(async_client: http
 
     mem_del = await async_client.delete(f"/api/v1/memory/{mem_id}", headers=headers)
     assert mem_del.status_code == 204
+
+
+@pytest.mark.anyio
+async def test_auth_rate_limiting_blocks_brute_force(async_client: httpx.AsyncClient, monkeypatch):
+    from app.api.routes import user as user_routes
+
+    monkeypatch.setattr(user_routes.settings, "AUTH_RATE_LIMIT_REQUESTS_PER_MINUTE", 2)
+    for _ in range(2):
+        resp = await async_client.post(
+            "/api/v1/users/login",
+            json={"username": "nonexistent_synthetic", "password": "wrong_password_123"},
+        )
+        assert resp.status_code == 401
+
+    limited = await async_client.post(
+        "/api/v1/users/login",
+        json={"username": "nonexistent_synthetic", "password": "wrong_password_123"},
+    )
+    assert limited.status_code == 429

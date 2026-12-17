@@ -1,0 +1,417 @@
+{
+  "total_queries": 100,
+  "calibration_count": 40,
+  "held_out_count": 60,
+  "knowledge_cards_count": 24,
+  "provisional_config": {
+    "top_k": 5,
+    "threshold": 0.4
+  },
+  "latency_stats": {
+    "cold_start_ms": 5479.41,
+    "doc_index_ms": 4946.24,
+    "batch_100_queries_ms": 5067.42,
+    "avg_single_retrieval_ms": 113.73,
+    "median_single_retrieval_ms": 114.66,
+    "p95_single_retrieval_ms": 119.09
+  },
+  "calibration_grid": [
+    {
+      "top_k": 1,
+      "threshold": 0.3,
+      "composite": 0.4611,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.8333,
+      "recall_at_k": 0.4259,
+      "mrr": 0.8333,
+      "abstention_rate": 0.0
+    },
+    {
+      "top_k": 1,
+      "threshold": 0.4,
+      "composite": 0.7611,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.8333,
+      "recall_at_k": 0.4259,
+      "mrr": 0.8333,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 1,
+      "threshold": 0.5,
+      "composite": 0.6695,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.6667,
+      "hit_rate_at_3": 0.75,
+      "hit_rate_at_5": 0.75,
+      "precision_at_k": 0.6667,
+      "recall_at_k": 0.3426,
+      "mrr": 0.6667,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 1,
+      "threshold": 0.6,
+      "composite": 0.4222,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.2222,
+      "hit_rate_at_3": 0.2222,
+      "hit_rate_at_5": 0.2222,
+      "precision_at_k": 0.2222,
+      "recall_at_k": 0.1111,
+      "mrr": 0.2222,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 1,
+      "threshold": 0.7,
+      "composite": 0.3,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.0,
+      "hit_rate_at_3": 0.0,
+      "hit_rate_at_5": 0.0,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 3,
+      "threshold": 0.3,
+      "composite": 0.5246,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.3889,
+      "recall_at_k": 0.588,
+      "mrr": 0.8704,
+      "abstention_rate": 0.0
+    },
+    {
+      "top_k": 3,
+      "threshold": 0.4,
+      "composite": 0.8246,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.3889,
+      "recall_at_k": 0.588,
+      "mrr": 0.8704,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 3,
+      "threshold": 0.5,
+      "composite": 0.7162,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.6667,
+      "hit_rate_at_3": 0.75,
+      "hit_rate_at_5": 0.75,
+      "precision_at_k": 0.2963,
+      "recall_at_k": 0.4491,
+      "mrr": 0.7037,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 3,
+      "threshold": 0.6,
+      "composite": 0.4264,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.2222,
+      "hit_rate_at_3": 0.2222,
+      "hit_rate_at_5": 0.2222,
+      "precision_at_k": 0.0833,
+      "recall_at_k": 0.125,
+      "mrr": 0.2222,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 3,
+      "threshold": 0.7,
+      "composite": 0.3,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.0,
+      "hit_rate_at_3": 0.0,
+      "hit_rate_at_5": 0.0,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 5,
+      "threshold": 0.3,
+      "composite": 0.5634,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.2778,
+      "recall_at_k": 0.7083,
+      "mrr": 0.8773,
+      "abstention_rate": 0.0
+    },
+    {
+      "top_k": 5,
+      "threshold": 0.4,
+      "composite": 0.8592,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.8333,
+      "hit_rate_at_3": 0.9167,
+      "hit_rate_at_5": 0.9444,
+      "precision_at_k": 0.2722,
+      "recall_at_k": 0.6944,
+      "mrr": 0.8773,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 5,
+      "threshold": 0.5,
+      "composite": 0.737,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.6667,
+      "hit_rate_at_3": 0.75,
+      "hit_rate_at_5": 0.75,
+      "precision_at_k": 0.2056,
+      "recall_at_k": 0.5185,
+      "mrr": 0.7037,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 5,
+      "threshold": 0.6,
+      "composite": 0.4264,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.2222,
+      "hit_rate_at_3": 0.2222,
+      "hit_rate_at_5": 0.2222,
+      "precision_at_k": 0.05,
+      "recall_at_k": 0.125,
+      "mrr": 0.2222,
+      "abstention_rate": 1.0
+    },
+    {
+      "top_k": 5,
+      "threshold": 0.7,
+      "composite": 0.3,
+      "relevant_count": 36,
+      "abstain_count": 4,
+      "hit_rate_at_1": 0.0,
+      "hit_rate_at_3": 0.0,
+      "hit_rate_at_5": 0.0,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "abstention_rate": 1.0
+    }
+  ],
+  "held_out_overall": {
+    "relevant_count": 52,
+    "abstain_count": 8,
+    "hit_rate_at_1": 0.8077,
+    "hit_rate_at_3": 0.9423,
+    "hit_rate_at_5": 1.0,
+    "precision_at_k": 0.2385,
+    "recall_at_k": 0.7628,
+    "mrr": 0.8843,
+    "abstention_rate": 0.25,
+    "failures": [
+      {
+        "id": "q_en_24",
+        "language": "en",
+        "type": "false_positive_on_irrelevant",
+        "query": "How do I fix a Python KeyError in a dictionary?",
+        "got": [
+          [
+            "skill_22_problem_decomposition",
+            0.4600324034690857
+          ],
+          [
+            "skill_12_decision_making",
+            0.4583125710487366
+          ],
+          [
+            "skill_11_self_compassion",
+            0.45678621530532837
+          ],
+          [
+            "skill_24_emotional_vs_practical_support",
+            0.4418073892593384
+          ],
+          [
+            "skill_06_emotional_confusion",
+            0.43653321266174316
+          ]
+        ]
+      },
+      {
+        "id": "q_en_25",
+        "language": "en",
+        "type": "false_positive_on_irrelevant",
+        "query": "When is the next cricket test match schedule?",
+        "got": [
+          [
+            "skill_16_uncertainty",
+            0.43118971586227417
+          ]
+        ]
+      },
+      {
+        "id": "q_hi_24",
+        "language": "hi",
+        "type": "false_positive_on_irrelevant",
+        "query": "समोसे बनाने की आसान विधि बताओ।",
+        "got": [
+          [
+            "skill_22_problem_decomposition",
+            0.41985002160072327
+          ],
+          [
+            "skill_09_communication_practice",
+            0.4095039367675781
+          ],
+          [
+            "skill_13_asking_for_support",
+            0.4078202247619629
+          ],
+          [
+            "skill_10_boundary_setting",
+            0.40677058696746826
+          ],
+          [
+            "skill_11_self_compassion",
+            0.40463969111442566
+          ]
+        ]
+      },
+      {
+        "id": "q_hi_25",
+        "language": "hi",
+        "type": "false_positive_on_irrelevant",
+        "query": "आज का मौसम पूर्वानुमान क्या है?",
+        "got": [
+          [
+            "skill_16_uncertainty",
+            0.4577783942222595
+          ],
+          [
+            "skill_08_present_moment_awareness",
+            0.42661190032958984
+          ],
+          [
+            "skill_07_loneliness",
+            0.41019612550735474
+          ],
+          [
+            "skill_14_managing_responsibilities",
+            0.40448421239852905
+          ],
+          [
+            "skill_05_everyday_stress",
+            0.4044420123100281
+          ]
+        ]
+      },
+      {
+        "id": "q_mr_24",
+        "language": "mr",
+        "type": "false_positive_on_irrelevant",
+        "query": "कांदा पोहे बनवण्याची सोपी रेसिपी सांग.",
+        "got": [
+          [
+            "skill_10_boundary_setting",
+            0.42914772033691406
+          ],
+          [
+            "skill_20_expressing_needs",
+            0.40442484617233276
+          ],
+          [
+            "skill_13_asking_for_support",
+            0.40134185552597046
+          ]
+        ]
+      },
+      {
+        "id": "q_hl_24",
+        "language": "hinglish",
+        "type": "false_positive_on_irrelevant",
+        "query": "Best gaming laptop under 70k in India batao.",
+        "got": [
+          [
+            "skill_21_rest_and_boundaries",
+            0.419302374124527
+          ]
+        ]
+      }
+    ]
+  },
+  "held_out_by_language": {
+    "en": {
+      "relevant_count": 13,
+      "abstain_count": 2,
+      "hit_rate_at_1": 0.9231,
+      "hit_rate_at_3": 1.0,
+      "hit_rate_at_5": 1.0,
+      "precision_at_k": 0.2615,
+      "recall_at_k": 0.7436,
+      "mrr": 0.9615,
+      "abstention_rate": 0.0
+    },
+    "hi": {
+      "relevant_count": 13,
+      "abstain_count": 2,
+      "hit_rate_at_1": 0.7692,
+      "hit_rate_at_3": 1.0,
+      "hit_rate_at_5": 1.0,
+      "precision_at_k": 0.2308,
+      "recall_at_k": 0.7692,
+      "mrr": 0.8846,
+      "abstention_rate": 0.0
+    },
+    "mr": {
+      "relevant_count": 13,
+      "abstain_count": 2,
+      "hit_rate_at_1": 0.9231,
+      "hit_rate_at_3": 0.9231,
+      "hit_rate_at_5": 1.0,
+      "precision_at_k": 0.2308,
+      "recall_at_k": 0.7692,
+      "mrr": 0.9385,
+      "abstention_rate": 0.5
+    },
+    "hinglish": {
+      "relevant_count": 13,
+      "abstain_count": 2,
+      "hit_rate_at_1": 0.6154,
+      "hit_rate_at_3": 0.8462,
+      "hit_rate_at_5": 1.0,
+      "precision_at_k": 0.2308,
+      "recall_at_k": 0.7692,
+      "mrr": 0.7526,
+      "abstention_rate": 0.5
+    }
+  }
+}

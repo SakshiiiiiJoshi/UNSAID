@@ -14,6 +14,8 @@ from app.core.config import settings
 # Import ALL models here so Alembic autogenerate can detect schema changes.
 from app.db.models.user import Base  # noqa: F401
 from app.db.models.memory import Memory  # noqa: F401
+from app.db.models.checkin import CheckIn  # noqa: F401
+from app.db.models.privacy_event import PrivacyEvent  # noqa: F401
 
 # ── Alembic config ───────────────────────────────────────────────────────────
 config = context.config

@@ -1,12 +1,33 @@
+import asyncio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+import uuid
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import chat, memory, user
 from app.core.config import settings
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, get_logger, request_id_var
+from app.db.session import AsyncSessionLocal
+from app.services.memory_vault import purge_expired_memories
 
-configure_logging()
+configure_logging(json_format=settings.LOG_JSON_FORMAT)
+logger = get_logger(__name__)
+
+
+async def _memory_ttl_purge_loop(interval_seconds: int) -> None:
+    """Periodic background job that deletes expired 7-day memories."""
+    while True:
+        await asyncio.sleep(interval_seconds)
+        try:
+            async with AsyncSessionLocal() as session:
+                purged = await purge_expired_memories(session)
+                if purged:
+                    logger.info("Purged %d expired 7-day memories", purged)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("Scheduled memory TTL purge failed: %s", type(exc).__name__)
 
 
 @asynccontextmanager
@@ -14,9 +35,17 @@ async def lifespan(app: FastAPI):
     """Startup / shutdown lifecycle.
 
     Schema is managed by Alembic — run `alembic upgrade head` before starting.
-    Add any startup tasks here (e.g. warm caches, check DB connectivity).
+    Starts the background 7-day memory expiration loop.
     """
-    yield
+    purge_task = asyncio.create_task(_memory_ttl_purge_loop(settings.MEMORY_PURGE_INTERVAL_SECONDS))
+    try:
+        yield
+    finally:
+        purge_task.cancel()
+        try:
+            await purge_task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(
@@ -25,6 +54,20 @@ app = FastAPI(
     description="UNSAID API — Privacy-first mental health companion",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    """Attach a per-request correlation ID for structured privacy-safe logging."""
+    req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    token = request_id_var.set(req_id)
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        return response
+    finally:
+        request_id_var.reset(token)
+
 
 # CORS
 if settings.BACKEND_CORS_ORIGINS:

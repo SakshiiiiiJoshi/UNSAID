@@ -46,3 +46,19 @@ htmlcov/
 # ── Alembic generated ─────────────────────────────────────────────────────────
 # Keep versions tracked, but not cache
 alembic/__pycache__/
+
+# ── Local RAG caches & model weights ──────────────────────────────────────────
+.cache/
+*.npz
+*.safetensors
+*.bin
+*.pt
+*.onnx
+
+# ── Frontend (Next.js / pnpm) ─────────────────────────────────────────────────
+node_modules/
+.next/
+.next-dev/
+out/
+.pnpm-store/
+.vercel/

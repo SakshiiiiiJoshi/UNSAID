@@ -142,6 +142,65 @@ UNSAID/
 - PostgreSQL server is not running locally in this environment (`pg_isready` no response); DB migrations have been verified via `alembic upgrade head --sql` and runtime API tests via in-memory `aiosqlite`.
 - `Memory.retention` persistence & `7_days`-scoped `purge_expired_memories()` filter, timezone-aware `TIMESTAMPTZ` column migration, `CheckIn` persistence, `PrivacyReceipt` aggregation, `User.is_active` check, and frontend/RAG remain scheduled for later phases.
 
+### Session 6 — Phase 2: Emotional Context Engine & 6-Layer Safety Architecture
+**Implemented modular Emotional Context Engine (`services/emotional_engine/`), 6-layer Safety package (`services/safety/`), and LLM-free Help Now endpoint.**
+
+**What was built:**
+- `services/emotional_engine/` (`emotion_classifier.py`, `intent_classifier.py`, `context_analyzer.py`, `strategy_selector.py`, `engine.py`) — extracts tentative, non-diagnostic `EmotionalContext` (`possible_signals`, `conversational_intent`, `emotional_intensity`, `support_need`, `support_strategy`, structured `InternalStrategyPlan` avoiding unsolicited advice/motivational speeches, `uncertainty`, `language_detected` across English/Hindi/Marathi/Hinglish, and `explicit_preferences`). Runs deterministically with 0 extra API calls by default; invokes optional structured classifier only when enabled and uncertain.
+- `services/safety/` (`risk_classifier.py`, `crisis_router.py`, `output_validator.py`, `resources.py`) — 6-layer safety architecture:
+  1. Deterministic multilingual rules (self-harm crisis, abuse/safeguarding, NICE medical symptom overlap, prompt injection, plus idiomatic hyperbole & negation handling).
+  2. Context-aware risk evaluation across recent conversation history and ECE signals.
+  3. Conservative escalation under ambiguity or negated crisis mentions.
+  4. Independent LLM-free Help Now (`build_help_now_response`, `GET /api/v1/chat/help-now`) with configurable regional crisis resources (`CRISIS_REGION`, `CRISIS_RESOURCES` in `config.py`).
+  5. Personality safety override separating delivery style from safety policy.
+  6. Output validation enforcing anti-dependency, anti-exclusivity, anti-shaming/manipulation, no harmful reinforcement, no medical diagnosis, no unsafe medication guidance, and no anger/self-harm escalation.
+- `app/tests/test_ece_and_safety.py` — 19 synthetic test cases across English, Hindi, Marathi, and Hinglish covering ordinary/ambiguous distress, crisis signals, idiomatic sarcasm, negation, abuse disclosures, medical overlap, prompt injection, all 7 output safeguards, and LLM-free Help Now.
+
+**Companion Mode Consistency Notes (No Existing Modes Removed/Renamed):**
+- `design/blueprint.md` (draft) defines 7 modes (`soft`, `straight`, `coach`, `fire`, `sarcastic_light`, `quiet`, `rehearsal`).
+- `design/modes.md` (canonical) defines 6 modes + `auto` (`care`, `empathy`, `rage`, `angry`, `sarcastic`, `calm`, `auto`).
+- Backend `schemas/chat.py` and `llm_service.py` currently preserve all 14 identifiers so existing clients do not break; `schemas/user.py` (`UserPreferencesUpdate.preferred_mode` description) still lists only the 7 draft names.
+
+**Verified Test Results (Post-Phase 2):**
+- `./venv/bin/pytest -v`: **43 passed, 1 skipped** (`test_ollama_live.py` optional) in `1.47s`.
+
+### Session 7 — Phase 3: Check-ins, Blank Mode, Conversation Gym, Memory Consent/TTL, Privacy Receipts & Structured Logging
+**Completed items 3.1–3.8 across backend models, Alembic migrations, services, routes, logging, and tests.**
+
+| Item | Implementation |
+|---|---|
+| **3.1 Check-in persistence** | `db/models/checkin.py`, migration `a4c2f9e18b01`, `services/checkin_service.py`, `POST/GET/DELETE /api/v1/chat/checkin`, `GET /api/v1/chat/checkin/patterns` (non-diagnostic, evidence-linked), `checkin_tracking_enabled` opt-out via `PATCH /api/v1/users/me/preferences` |
+| **3.2 Blank Mode** | `services/blank_mode.py`, `GET/POST /api/v1/chat/blank` (`one_question`, `say_it_for_me`, `give_options`, `body_first`, `stay_with_me`) with deterministic fallback & safety checks |
+| **3.3 Conversation Gym** | Multi-turn `conversation_history`, `user_message`, `[Coach Pause]` feedback, dynamic control/uncontrollable breakdown, and exportable phrasing in `generate_rehearsal_response()` |
+| **3.4 Memory consent** | Persisted `Memory.retention` (`7_days`, `until_delete`, `vault`), Base64/size validation, `PATCH /api/v1/memory/{id}`, `DELETE /api/v1/memory/`, and `User.is_active` enforcement in `get_current_user()` |
+| **3.5 Automatic memory expiration** | Fixed `purge_expired_memories()` to delete ONLY `retention == "7_days"` older than 7 days, added `TIMESTAMPTZ` migration, and wired lifespan background purge loop in `main.py` + `POST /api/v1/memory/purge-expired` |
+| **3.6 Privacy receipts** | `db/models/privacy_event.py` non-content audit ledger, real aggregation in `GET /api/v1/memory/receipt/latest`, `GET /api/v1/memory/receipt/log`, and `ChatResponse.privacy_receipt` |
+| **3.7 Structured logging** | `JsonStructuredFormatter`, `request_id` correlation middleware, and automatic redaction of secrets + sensitive structured keys in `core/logging.py` |
+| **3.8 Backend testing** | `test_phase3_features.py` added; full suite **48 passed, 1 skipped** (`test_ollama_live.py` optional) |
+
+### Session 8 — Phase 4: Local Zero-Budget RAG & Multilingual Knowledge Intelligence
+**Implemented local `BAAI/bge-m3` embeddings, Support Skill Library, NumPy retrieval + `.npz` cache, async RAG pipeline, 100-query EN/HI/MR/Hinglish evaluation, and `pgvector` readiness assessment.**
+
+**Verified environment & model metrics:**
+- `Python 3.14.10`, `torch 2.15.0+cpu`, `sentence-transformers 6.3.0`, `numpy 2.5.3`, `transformers 5.27.1`, `huggingface-hub 2.7.0`.
+- `BAAI/bge-m3` offline CPU (`revision=5617a9f61b028005a4858fdac845db406aefb181`): `1024`-dim `float32` normalized vectors, single-query retrieval `113.73 ms` avg / `119.09 ms` P95, `~2.0 GB` RSS.
+
+**What was built:**
+- `backend/experiments/{similarity_demo.py,semantic_search_demo.py,rag_demo.py}` — manual NumPy cosine similarity, multilingual semantic search, and isolated draft-card RAG demo.
+- `backend/app/knowledge/{support_skills.json,README.md}` — 24 non-clinical Support Skill cards (`review_status="draft"` strictly excluded in normal runtime until qualified human review).
+- `backend/app/services/rag/` (`embeddings.py`, `knowledge_loader.py`, `index_cache.py`, `retriever.py`) + `services/rag_pipeline.py` — thread-safe lazy CPU embeddings, bounded concurrency (`RAG_MAX_CONCURRENT_INFERENCE=1`), `.npz` (`allow_pickle=False`) + JSON cache invalidation, prompt-injection sanitization, urgent-risk RAG bypass, and integration with `llm_service.py` (chat, streaming, Conversation Gym `coach_pause`) and `blank_mode.py`.
+- `backend/evaluation/{retrieval_dataset.json,evaluate_retrieval.py,evaluation_report.md,vector_db_assessment.md}` — 100-query EN/HI/MR/Hinglish benchmark (`calibration=40`, `held_out=60`) and `pgvector` readiness study (`PostgreSQL 18.7`, `pgvector 1.0.0-1` deferred until `>5,000` cards).
+- `backend/app/tests/test_{embeddings,knowledge_loader,index_cache,retriever,rag_pipeline}.py` — mocked unit + integration tests (plus optional `RUN_LIVE_EMBEDDINGS=1` test).
+
+### Session 9 — Phase 4.13: Backend Stabilization Before Frontend Development
+**Verified live PostgreSQL migrations, added real `asyncpg` Postgres tests, hardened plaintext check-in persistence, fixed privacy receipt `session_remembered` accuracy, exported OpenAPI spec, and compared RAG `Top-K=3 / 0.50` vs `Top-K=5 / 0.40`.**
+
+- **PostgreSQL verified (`localhost:5432`, `unsaid` dev DB):** Active at Alembic head `a4c2f9e18b01`; verified `users`, `memories`, `checkins`, `privacy_events` (`TIMESTAMPTZ` columns, `0` pre-existing rows); added `@pytest.mark.postgres` integration test (`test_postgres_integration.py`).
+- **Privacy hardening:** Added `ALLOW_PLAINTEXT_CHECKIN_PERSISTENCE=false` default so plaintext mood/body/safety/note data is NOT persisted to DB until client-side E2EE is built; clarified `Base64` validation is format-checking only (not encryption); wired `chat_ephemeral` event when `remember_session=False`.
+- **RAG benchmark comparison (`60` held-out queries):** Documented `Top-K=3, threshold=0.50` (`Precision=0.3013`, `MRR=0.8077`, `Abstention=1.0000`) vs `Top-K=5, threshold=0.40` (`Precision=0.2385`, `MRR=0.8843`, `Abstention=0.2500`) in `evaluation_report.md`.
+- **API contract & docs:** Annotated `401`/`404`/`409` + SSE OpenAPI responses, added `http://localhost:5173` CORS dev origin, exported `backend/docs/openapi.json`, and wrote `backend/docs/frontend-api-integration.md`.
+- **Canonical modes proposal:** Documented legacy (`blueprint.md`) vs canonical (`modes.md`) inconsistencies; awaiting user approval before changing personality semantics.
+
 ---
 
 ## API Endpoints (current)
@@ -153,14 +212,25 @@ UNSAID/
 | `POST` | `/api/v1/users/login` | — | ✅ |
 | `GET` | `/api/v1/users/me` | JWT | ✅ |
 | `POST` | `/api/v1/chat/` | JWT | ✅ Real Gemini |
-| `POST` | `/api/v1/chat/stream` | JWT | ✅ SSE streaming |
-| `POST` | `/api/v1/chat/checkin` | JWT | ⚠️ Not persisted to DB |
-| `POST` | `/api/v1/chat/rehearsal` | JWT | ✅ Real Gemini |
+| `POST` | `/api/v1/chat/stream` | JWT | ✅ SSE streaming + safety validation |
+| `GET` | `/api/v1/chat/help-now` | — | ✅ Independent LLM-free Help Now |
+| `GET` | `/api/v1/chat/blank` | JWT | ✅ Blank Mode starter deck |
+| `POST` | `/api/v1/chat/blank` | JWT | ✅ Blank Mode guided tools |
+| `POST` | `/api/v1/chat/checkin` | JWT | ✅ Persisted (respects tracking opt-out) |
+| `GET` | `/api/v1/chat/checkin` | JWT | ✅ Check-in history |
+| `GET` | `/api/v1/chat/checkin/patterns` | JWT | ✅ Non-diagnostic weekly patterns |
+| `DELETE` | `/api/v1/chat/checkin` | JWT | ✅ Clear check-in history |
+| `POST` | `/api/v1/chat/rehearsal` | JWT | ✅ Multi-turn Conversation Gym + Coach Pause |
+| `PATCH` | `/api/v1/users/me/preferences` | JWT | ✅ Tracking consent preferences |
 | `POST` | `/api/v1/memory/` | JWT | ✅ |
 | `GET` | `/api/v1/memory/` | JWT | ✅ |
 | `GET` | `/api/v1/memory/{id}` | JWT | ✅ |
+| `PATCH` | `/api/v1/memory/{id}` | JWT | ✅ Edit / update retention |
 | `DELETE` | `/api/v1/memory/{id}` | JWT | ✅ |
-| `GET` | `/api/v1/memory/receipt/latest` | JWT | ⚠️ Stub |
+| `DELETE` | `/api/v1/memory/` | JWT | ✅ Clear vault (crypto-delete pair) |
+| `POST` | `/api/v1/memory/purge-expired` | JWT | ✅ Trigger 7-day TTL purge |
+| `GET` | `/api/v1/memory/receipt/latest` | JWT | ✅ Real aggregated Privacy Receipt |
+| `GET` | `/api/v1/memory/receipt/log` | JWT | ✅ Non-content privacy event ledger |
 
 ---
 
@@ -246,35 +316,37 @@ uvicorn app.main:app --reload
 | ✅ | Memory 7-day TTL function | `purge_expired_memories()` written |
 | ✅ | Multi-provider LLM layer | Async `Gemini`, `Groq`, `NVIDIA NIM`, and local `Ollama` (`qwen2.5:3b`) |
 | ✅ | Streaming LLM | `stream_chat_response()` + `POST /chat/stream` SSE with safety validation |
-| ✅ | Safety router + output filter | Keyword + optional structured classifier + post-generation validation |
+| ✅ | Safety router + output filter | 6-layer multilingual router (EN/HI/MR/Hinglish) + anti-dependency/7-rule output validator |
+| ✅ | Emotional Context Engine | Non-diagnostic signal, intent, intensity, strategy & uncertainty detection |
+| ✅ | Independent Help Now | `GET /api/v1/chat/help-now` works without auth or LLM |
+| ✅ | Anti-dependency guardrails | Enforced in `UNIVERSAL_GUARDRAIL` and Layer 6 output validator |
 | ✅ | Companion mode prompts | Mode prompts + `tone_intensity` + safety overrides |
 | ✅ | Rehearsal endpoint | Safety-checked simulation via provider factory |
 | ✅ | Universal LLM guardrail | No diagnosis, no meds, prompt injection protection |
 | ✅ | Pydantic schemas | Chat, User, Memory, CheckIn, Rehearsal |
 | ✅ | Privacy-safe logging | `SecretRedactingFilter` in `core/logging.py` (no message/secret logging) |
 | ✅ | Automated test suite | Mocked provider/safety/route suite + optional live Ollama test |
-| ❌ | CheckIn DB persistence | `/checkin` accepts requests but saves nothing |
-| ❌ | CheckIn model | No `CheckIn` SQLAlchemy model or migration yet |
-| ❌ | Weekly pattern view | Needs persisted check-ins first |
-| ❌ | Memory TTL scheduler | `purge_expired_memories()` exists but never called — needs scheduler + `retention` filter |
-| ❌ | Privacy receipt (real data) | `build_privacy_receipt()` returns stub `stored=0, deleted=0` |
-| ❌ | RAG pipeline | `rag_pipeline.py` is empty (scheduled for Phase 4) |
+| ✅ | CheckIn DB persistence | `CheckIn` model, migration `a4c2f9e18b01`, CRUD, weekly patterns & opt-out |
+| ✅ | Memory TTL scheduler | `purge_expired_memories()` filtered by `retention == "7_days"` + lifespan background task |
+| ✅ | Privacy receipt (real data) | `PrivacyEvent` ledger + aggregated `get_latest_privacy_receipt()` |
+| ✅ | Blank Mode endpoint | `GET/POST /api/v1/chat/blank` (`say_it_for_me`, `give_options`, `body_first`, `stay_with_me`) |
+| ✅ | Structured logging | JSON formatter + `request_id` correlation + sensitive-key redaction |
+| ✅ | "Do not remember" toggle | `remember_session` suppresses history & reflected in session `privacy_receipt` |
+| ✅ | RAG pipeline | Local `BAAI/bge-m3` + NumPy + `.npz` cache (`draft` cards excluded until reviewed) |
+| ❌ | Clinical knowledge review | 24 cards in `support_skills.json` remain `draft` pending human/clinical review |
 | ❌ | Multi-device sync | `public_key` column exists but no key exchange logic |
-| ❌ | Blank Mode endpoint | Designed in `features.md`; not started |
-| ❌ | "Do not remember" toggle | `remember_session` suppresses history; no session receipt yet |
-| ❌ | Anti-dependency guardrails | Designed; not implemented in prompts yet |
 
 ### Frontend
 
 | Status | Item | Notes |
 |---|---|---|
-| ❌ | Any frontend | Zero code — full 8-week roadmap in `ui-ux-masterplan.md` |
-| ❌ | Client-side AES-GCM encryption | Required before Memory Vault privacy guarantee is real |
-| ❌ | "Cloud AI used" label in UI | Must be shown per privacy architecture |
-| ❌ | Privacy Center screen | Designed; not built |
-| ❌ | Companion mode selector UI | Designed; not built |
-| ❌ | Check-in UI | Designed; not built |
-| ❌ | Streaming chat UI (SSE) | Backend ready; frontend not started |
+| ✅ | Phase 5 Foundation & Quiet Room UI | Next.js App Router (JS), Tailwind CSS, shadcn/ui primitives, `motion`, `pnpm` |
+| ✅ | "Cloud AI used" / Inference label in UI | Shown on header pill, message badges, Blank Mode, Gym (`on_device` vs `cloud` vs `local_fallback`) |
+| ✅ | Companion atmosphere selector UI | `Auto`, `Care`, `Empathy`, `Calm`, `Sarcastic`, `Rage`, `Angry` (confirm modal/banner on high-intensity) |
+| ✅ | Check-in & Pattern Weather UI | Wired to `/api/v1/chat/checkin` and `/patterns`, respects disabled plaintext flag |
+| ✅ | Offline / Always-accessible Help Now | Zero-motion dialog + standalone `/help-now` page (`GET /api/v1/chat/help-now` + built-in fallback) |
+| ✅ | Client-side AES-GCM encryption | Implemented via Web Crypto API (`vault-crypto.js` + IndexedDB PBKDF2-wrapped keyring + scoped crypto-delete + Recovery Key) |
+| ✅ | Streaming chat UI (SSE) | `streamChatMessage()` `ReadableStream` SSE consumer + standard safety card toggle on Quiet Room (`/`) |
 
 ### Infrastructure
 
@@ -302,3 +374,60 @@ uvicorn app.main:app --reload
 | Async SQLAlchemy throughout | FastAPI is async — sync DB calls block the event loop |
 | `gemini-3.8-flash` | 1M context window handles long conversation history; fast enough for real-time chat |
 | No E2EE claim for cloud AI chat | Honest per the three-path architecture — Cloud Assist label required in UI |
+
+---
+
+## Phase 5 — Frontend Foundation and Design System
+
+**Stack:** Next.js `15.5.29` App Router (JavaScript), React `19`, Tailwind CSS v4, shadcn/ui Radix primitives, `motion`, `pnpm`. Zero paid UI libraries, zero third-party analytics, zero external Google Font build dependency (`next build` runs offline).
+
+### Implemented Screens & Routes
+- **`/` — Quiet Room Dashboard:** Centerpiece `AmbientOrb` (`motion` gated by `prefers-reduced-motion` and explicit Reduce Motion toggle), `"What's unsaid today?"` hero composer wired to `POST /api/v1/chat/` (session memory only, never persisted to `localStorage`), pastel-tinted sanctuary cards (`Blank Mode`, `Conversation Gym`, `Emotional Check-in`, `Pattern Weather`, `Memory Vault`), bottom `AtmosphereBar` with soft confirmation before activating `Rage` or `Angry`, `GhibliSanctuaryCard` rainy-window SVG pause card, and offline Web Audio `MusicalLandscapes`.
+- **`/auth` — Registration & Login:** Accessible forms connected to `POST /api/v1/users/register` and `/login`, inline blur validation, first-error focus, `aria-describedby` hints/errors, and password reveal warning.
+- **`/onboarding` — Privacy-Aware Onboarding:** 3-step transparent briefing covering ephemeral room sessions, disabled plaintext check-in storage (`ALLOW_PLAINTEXT_CHECKIN_PERSISTENCE=false`), Base64 vs future WebCrypto E2EE reality, and Local Ollama vs Cloud provider routing.
+- **`/help-now` & Global `HelpNowDialog`:** Zero-motion crisis & grounding panel reachable from header, footer, and offline banner, connected to `GET /api/v1/chat/help-now` with built-in offline regional resources (`Tele-MANAS`, `Kiran`, `iCall`, `112`, `988`).
+- **`/settings` — Control & Boundaries:** Reduce Motion toggle (`data-reduce-motion`), preferred LLM provider selector, default atmosphere mode, and check-in tracking consent (`PATCH /api/v1/users/me/preferences`).
+- **`/blank`, `/check-in`, `/gym`, `/vault`:** Connected workspaces with honest preview/pending notices (explicitly flagging offline Blank Mode previews and that Memory Vault performs Base64 format encoding pending WebCrypto E2EE).
+
+### Verification
+- `pnpm --dir frontend test`: 6 passed, 0 failed (tokens, `api-client` Bearer auth/errors/offline handling, static guard forbidding `localStorage` calls or client API secrets).
+- `pnpm --dir frontend lint`: ESLint 9 passed with 0 errors.
+- `pnpm --dir frontend build`: Next.js production build succeeded cleanly (12/12 static routes prerendered).
+
+---
+
+## Phase 6 & Phase 7 — Signature Feature Interfaces, Web Crypto E2EE & Hardening
+
+### Phase 7 — Privacy & Encryption Architecture
+- **Threat Model & Spec:** Added [docs/PRIVACY_AND_ENCRYPTION.md](./docs/PRIVACY_AND_ENCRYPTION.md) and updated [design/privacy.md](./design/privacy.md) covering server compromise, unauthorized IDOR access, XSS in-memory exposure, lost devices, key loss, DB backup snapshots vs crypto-delete, and cloud AI vendor boundaries.
+- **Client-Side Web Crypto Engine (`frontend/src/lib/vault-crypto.js`, `vault-storage.js`):** Implemented `PBKDF2-SHA256` (`210,000` iterations) wrapped `AES-GCM-256` Vault Master Key, exportable 256-bit Recovery Key, per-item scoped DEKs, fresh 12-byte IVs, and bound AAD (`unsaid:v1:user:...:scope:...:retention:...:key:...`). Wrapped bundles store exclusively in `IndexedDB`; unlocked `CryptoKey` bytes stay in React memory only.
+- **Backend Consent & Ledger Hardening:**
+  - Enforced `memory_consent_acknowledged == True` on `ChatRequest` whenever `selected_memories` is attached, flagging `shared_externally` and `shared_memory_count` on `PrivacyReceipt` only for cloud turns.
+  - Added per-submit `allow_persistence` guard on `CheckInRequest` alongside `ALLOW_PLAINTEXT_CHECKIN_PERSISTENCE` (remains `False` by default) and `POST /api/v1/chat/session/discard`.
+  - Wired `crypto_deleted` query/body flags on Vault delete routes to record `memory_crypto_deleted` events accurately.
+  - Extended `SecretRedactingFilter` in `app/core/logging.py` to cover `recovery_key`, `passphrase`, `private_key`, `dek`, `plaintext`, and `selected_memories`.
+
+### Phase 6 — Signature Feature Interfaces (JavaScript)
+- **6.1 Companion Chat (`/`):** Personality selector + tone directness (`1-5`), temporary session by default, SSE `ReadableStream` streaming toggle (`/api/v1/chat/stream`), explicit unlocked Vault memory selector with mandatory provider plaintext disclosure checkbox, safe fallback notice, and live Privacy Receipt summary.
+- **6.2 Blank Mode (`/blank`):** Feeling/sensation chips, single contextual question cycling, tone preference + editable expression draft, Skip/Restart/Discard, and optional prefill handoff to Companion Chat.
+- **6.3 Conversation Gym (`/gym`):** Preset difficult scenarios, role/goal configuration, difficulty `1-5`, multi-turn transcript, optional constructive coach pause & phrasing cards, Retry & Exit discard.
+- **6.4 Check-in & Pattern Weather (`/check-in`):** Subjective mood/body/intensity/need/safety check-ins with explicit OFF-by-default save consent; gentle atmospheric bars & descriptive trend cards without streaks or numerical mood grades.
+- **6.5 Memory Vault (`/vault`):** Setup/Unlock/Lock/Recover 256-bit Vault keys, ciphertext-only upload, selective delete vs scoped **Crypto-Delete** vs master wipe, 7-day TTL purge, and 24h Privacy Receipt + chronological non-content event ledger.
+
+### Artistic Editorial Redesign & Screen-by-Screen Elevation
+- **Centralized Design System & Typography:** Rebuilt CSS variables and Tailwind `@theme` around `#121216` obsidian background, `#22202B` elevated surface, `#B7A2E8` lavender, `#B5C9A7` sage, `#D6A99B` rose clay, `#F0EBE7` primary text, and `#AAA5B2` secondary text, plus semantic error, success, focus, disabled, lighting, `relaxed` 18px reading scale, and grain texture tokens. Bundled local `@fontsource/cormorant-garamond` and `@fontsource/manrope`.
+- **Signature `UnspokenOrbit` (`src/components/unspoken-orbit.js`, `src/lib/orbit-config.js`):** Large translucent dark glass outer sphere (`r=134`), inner suspended pearl core (`r=32`), and 6 asymmetrical front/back depth ellipses in lavender and champagne sheen; supports `idle`, `typing`, `processing`, `ready`, all 7 atmosphere modes, responsive mobile (`260–320px`) & desktop (`420–510px`) sizing, `compact` (`/auth`) and `mini` (conversation view) variants, and full reduced-motion stillness.
+- **Screen Refinements Across All Routes:**
+  - **Quiet Room & Composer (`/`):** Auto-resizing textarea (`"Start anywhere. It doesn't have to make sense yet."`), progressive privacy disclosure, compact dismissible onboarding entry, hairline doorways, expandable mobile Atmosphere selector with pre-selection mode explanations, and intimate editorial dialogue mode with `AbortController` stop, retry, new/discard session, and Receipt toggle.
+  - **Blank Mode (`/blank`):** Literary journal spread with custom chalk botanical line illustration (`BotanicalJournalSketch`), `"Sometimes, words don't come easily."`, one-step progression, editable draft, and Back/Skip/Restart/Discard/Exit.
+  - **Conversation Gym (`/gym`):** Private split rehearsal studio with hypothetical simulation boundaries, Coach Pause, alternative phrasing copy, and restart/discard controls.
+  - **Emotional Check-in & Pattern Weather (`/check-in`):** Abstract mood colour fields, optional explicit save consent, `7d/14d/30d/90d` date windows, misty mountain contour SVG visualization fed strictly by recorded check-ins, visual guide, and timeline deletion.
+  - **Memory Vault (`/vault`):** Sealed archival journal aesthetic adding inline folio editing (`updateMemoryItem`) + accessible `<Dialog>` confirmation for single, bulk, crypto-delete, and master key wipe operations.
+  - **Auth, Onboarding, Settings & Help Now:** `compact` orbit on `/auth`, 8-point transparent `/onboarding`, 6-section `/settings` with `15.5px`/`17.5px` readability scale, and high-contrast zero-orbit `/help-now` with emergency call & one-tap trusted-person reach-out template.
+  - **Soundscapes Redesign (`src/components/soundscapes.js`, `src/lib/soundscapes-config.js`, `public/images/soundscapes/*.jpg`):** Replaced the disconnected journal/music cards with a cohesive **Soundscapes** section (*"A little space from the noise."*) using locally generated `3:4` painterly photography (`midnight-rain.jpg`, `tranquil-pines.jpg`, `warm-clay-dusk.jpg`), clean image-led tiles, real Web Audio playback/volume/mute/stop controls without autoplay or fake progress bars, and refined `15.5px` (`17.5px` relaxed) Manrope + `Cormorant Garamond` typography scale. Removed obsolete unreferenced `ambient-orb.js`, `ghibli-sanctuary-card.js`, and `musical-landscapes.js`.
+
+### Phase 7 & Vercel + Cloudflare Quick Tunnel Deployment Diagnostics
+- **Client-Side Encrypted Memory Vault (`frontend/src/lib/vault-crypto.js`, `frontend/src/app/vault/page.js`, `docs/PRIVACY_AND_ENCRYPTION.md`):** Web Crypto API `AES-GCM-256` with `PBKDF2-SHA256` passphrase wrapping, random 96-bit IVs, AAD binding (`retention` + `scope`), Recovery Key wrapping, scoped Crypto-Delete, and explicit cloud plaintext disclosure; tested (`3/3` crypto specs + Phase 7 ownership/consent backend tests).
+- **Root-Cause DNS Diagnosis & Tunnel Repair:** Diagnosed `curl: (6) Could not resolve host: plasma-scholarships-tree-sorted.trycloudflare.com` by verifying local ports (`ss -ltnp`), processes (`pgrep -af '[c]loudflared'`), and UDP DNS queries to `192.168.1.1`, `1.1.1.1`, and `8.8.8.8`. Confirmed local resolver & upstream DNS worked (`cloudflare.com` / `trycloudflare.com` returned `rcode=0`), while the prior `cloudflared` and `uvicorn` processes were inactive so Cloudflare had deregistered the ephemeral subdomain (`rcode=3 NXDOMAIN`). Started local `uvicorn` on `127.0.0.1:8000` (Alembic head `a4c2f9e18b01`, Postgres `5432`, Ollama `11434` `qwen2.5:3b`) and a fresh Quick Tunnel (`https://aberdeen-bob-brief-apt.trycloudflare.com`), verifying DNS resolution and `HTTP/2 200` on `/health` and `/docs`.
+- **Public Exposure Hardening & SSE Compatibility:** Verified `SECRET_KEY` is non-default (64 chars), added sliding-window IP-hashed rate limiting (`AuthRateLimiter`, `AUTH_RATE_LIMIT_REQUESTS_PER_MINUTE=30`) on `/api/v1/users/register` and `/login`, added `https://unsaid-eight-mu.vercel.app` to strict `BACKEND_CORS_ORIGINS`, added `isStreamingEnabledByConfig()` (`NEXT_PUBLIC_DISABLE_SSE=true` support) + safe one-shot JSON fallback in Quiet Room chat, and added Fish startup workflow scripts under `scripts/`.
+- **Automated Checks Re-Verified:** Backend pytest `68 passed, 3 skipped`; Frontend `node --test` `25 passed, 0 failed`; ESLint passed cleanly.

@@ -5,7 +5,11 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.api.routes.user import auth_rate_limiter
 from app.core.config import Settings
+from app.db.models.checkin import CheckIn  # noqa: F401
+from app.db.models.memory import Memory  # noqa: F401
+from app.db.models.privacy_event import PrivacyEvent  # noqa: F401
 from app.db.models.user import Base
 from app.db.session import get_db
 from app.main import app
@@ -25,6 +29,7 @@ def reset_usage_tracker():
     usage_tracker._user_timestamps.clear()
     usage_tracker._provider_totals.clear()
     usage_tracker._deterministic_fallbacks = 0
+    auth_rate_limiter.clear()
     yield
 
 
