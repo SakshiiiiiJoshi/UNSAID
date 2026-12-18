@@ -552,6 +552,34 @@ textarea:user-invalid {
   border-color: var(--status-error);
 }
 
+/* Subtle live blinking typing caret color across all inputs & textareas */
+input,
+textarea {
+  caret-color: var(--lavender);
+}
+
+.typing-caret-idle {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  border-radius: 9999px;
+  background-color: var(--lavender);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@keyframes typingCaretBlink {
+  0%, 45% {
+    opacity: 0.95;
+  }
+  50%, 95% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0.95;
+  }
+}
+
 /* Optional orb drift when motion is allowed and user didn't turn on reduce-motion */
 @keyframes orbFloat {
   0%, 100% {
@@ -570,5 +598,9 @@ textarea:user-invalid {
 
   html:not([data-reduce-motion="true"]) .orb-ambient-float {
     animation: orbFloat 10s var(--ease-calm) infinite;
+  }
+
+  html:not([data-reduce-motion="true"]) .typing-caret-idle {
+    animation: typingCaretBlink 1.05s steps(1, end) infinite;
   }
 }

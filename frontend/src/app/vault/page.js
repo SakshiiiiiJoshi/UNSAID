@@ -33,7 +33,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 
 const CATEGORIES = ["Reflections", "Boundaries", "Grounding", "People"];
 const RETENTION_LABELS = {
@@ -541,7 +541,7 @@ export default function MemoryVaultPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="vault-note">Your note</Label>
-            <textarea
+            <Textarea
               id="vault-note"
               rows={3}
               value={note}
@@ -701,10 +701,12 @@ export default function MemoryVaultPage() {
                           </p>
                         ) : (
                           <form onSubmit={handleSaveEdit} className="mt-2 space-y-3">
-                            <textarea
+                            <Textarea
                               rows={3}
                               value={editNote}
                               onChange={(e) => setEditNote(e.target.value)}
+                              caretClassName="left-3 top-[13px]"
+                              idlePaddingClass="pl-[22px]"
                               className="w-full min-w-[240px] rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--surface-input)] p-3 text-base text-[var(--foreground)]"
                             />
                             <div className="flex flex-wrap gap-3 text-sm">

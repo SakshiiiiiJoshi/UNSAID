@@ -116,4 +116,10 @@ test("One-click Pastel mood theme toggle exists in top navigation and globals.cs
   assert.ok(css.includes(".pastel-option-box"));
   assert.ok(orbit.includes("data-orbit-theme"));
   assert.ok(orbit.includes("data-orbit-solved"));
+
+  const inputUi = readRel(COMP_DIR, "ui/input.js");
+  assert.ok(inputUi.includes("typing-caret-idle"));
+  assert.ok(inputUi.includes("export const Textarea"));
+  assert.ok(css.includes("caret-color: var(--lavender)"));
+  assert.ok(css.includes("@keyframes typingCaretBlink"));
 });

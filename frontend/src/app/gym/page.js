@@ -8,7 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { submitRehearsal } from "@/lib/api-client";
 import { ErrorState, LoadingState } from "@/components/state-feedback";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 
 const SCENARIOS = [
   {
@@ -277,11 +277,13 @@ export default function ConversationGymPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="gym-line">Line you want to try</Label>
-            <textarea
+            <Textarea
               id="gym-line"
               rows={3}
               value={userMessage}
               onChange={(e) => setUserMessage(e.target.value)}
+              caretClassName="left-3.5 top-[15px]"
+              idlePaddingClass="pl-6"
               placeholder="Write your opening line or response..."
               className="w-full rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-input)] p-3.5 text-sm leading-relaxed text-[var(--foreground)] placeholder:text-[var(--text-muted)]"
             />

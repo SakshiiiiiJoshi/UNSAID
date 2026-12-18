@@ -8,7 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { fetchBlankStarter, submitBlankAction } from "@/lib/api-client";
 import { ErrorState, LoadingState } from "@/components/state-feedback";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Textarea } from "@/components/ui/input";
 
 const TOOLS = [
   { id: "one_question", label: "Ask one gentle question", pastelClass: "pastel-card-blush" },
@@ -363,7 +363,7 @@ export default function BlankModePage() {
 
               <div className="space-y-2">
                 <Label htmlFor="blank-editable-draft">Edit or discard freely</Label>
-                <textarea
+                <Textarea
                   id="blank-editable-draft"
                   rows={4}
                   value={editableDraft}

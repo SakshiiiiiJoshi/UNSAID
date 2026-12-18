@@ -36,6 +36,7 @@ import { Soundscapes } from "@/components/soundscapes";
 import { AuthScreen } from "@/components/auth-screen";
 import { ErrorState, LoadingState } from "@/components/state-feedback";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
 
 const LEFT_DOORWAYS = [
   {
@@ -788,18 +789,20 @@ function ComposerSurface({
           <label htmlFor="quiet-room-input" className="sr-only">
             Share what is on your mind
           </label>
-          <textarea
+          <Textarea
             ref={textareaRef}
             id="quiet-room-input"
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent?.isComposing) {
                 e.preventDefault();
                 onSubmit(e);
               }
             }}
+            caretClassName="left-0 top-[5px]"
+            idlePaddingClass="pl-2.5"
             placeholder="Start anywhere. It doesn't have to make sense yet."
             className="w-full resize-none bg-transparent text-base leading-relaxed text-[var(--foreground)] placeholder:text-[var(--text-placeholder)] focus:outline-none sm:text-[17px]"
           />
