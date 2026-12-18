@@ -101,11 +101,15 @@ cd ~/Projects/UNSAID/backend && RUN_LIVE_OLLAMA=1 venv/bin/pytest app/tests/test
 # Run RAG Similarity Demo & Multilingual Benchmark (explicitly isolated draft cards)
 cd ~/Projects/UNSAID/backend && venv/bin/python -m experiments.rag_demo
 cd ~/Projects/UNSAID/backend && venv/bin/python -m evaluation.evaluate_retrieval
+
+# Run 64-scenario Conversational Intelligence Evaluation & optional live Ollama benchmark
+cd ~/Projects/UNSAID/backend && venv/bin/python -m evaluation.evaluate_conversations
+cd ~/Projects/UNSAID/backend && venv/bin/python -m evaluation.evaluate_conversations --live-ollama --models gemma3:4b qwen2.5:3b --presets balanced_natural
 ```
 
 ### 5. Live Demo Deployment (Vercel Frontend + Local Backend via Cloudflare Quick Tunnel)
 
-- **Architecture:** Vercel serves the Next.js frontend (`https://unsaid-eight-mu.vercel.app`) and proxies `/api/v1/*` and `/health` server-side via Next.js `rewrites()` (`BACKEND_INTERNAL_URL` in [frontend/next.config.mjs](./frontend/next.config.mjs)) to an ephemeral Cloudflare Quick Tunnel (`https://<random>.trycloudflare.com` -> `http://127.0.0.1:8000`). Remote browsers never connect to `localhost:8000`, and PostgreSQL (`5432`) and Ollama (`11434`) remain bound strictly to localhost.
+- **Architecture:** Vercel serves the Next.js frontend (`https://unsaid-quiet.vercel.app`) and proxies `/api/v1/*` and `/health` server-side via Next.js `rewrites()` (`BACKEND_INTERNAL_URL` in [frontend/next.config.mjs](./frontend/next.config.mjs)) to an ephemeral Cloudflare Quick Tunnel (`https://<random>.trycloudflare.com` -> `http://127.0.0.1:8000`). Remote browsers never connect to `localhost:8000`, and PostgreSQL (`5432`) and Ollama (`11434`) remain bound strictly to localhost.
 - **Fish Demo Workflow (`scripts/`):**
   ```fish
   # Start FastAPI on 127.0.0.1:8000 (checks Postgres 5432 & Ollama 11434)

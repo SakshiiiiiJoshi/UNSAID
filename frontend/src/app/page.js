@@ -260,9 +260,12 @@ function QuietRoomWorkspace() {
       return;
     }
 
-    const priorHistory = rememberSession
-      ? messages.slice(-8).map((m) => ({ role: m.role, content: m.content }))
-      : [];
+    // Keep active-tab messages in request history for coherent multi-turn conversation
+    // while keeping temporary sessions ephemeral (zero DB/localStorage persistence).
+    const priorHistory = messages
+      .slice(-10)
+      .filter((m) => m.content && m.content.trim())
+      .map((m) => ({ role: m.role, content: m.content }));
 
     if (appendUserTurn) {
       setMessages((prev) => [
@@ -401,9 +404,15 @@ function QuietRoomWorkspace() {
     ? "ready"
     : "idle";
 
+  const isBrowserLocalHost =
+    typeof window !== "undefined" &&
+    ["127.0.0.1", "localhost", "::1"].includes(window.location.hostname);
+
   const inferenceDisclosure =
     selectedProvider === "ollama"
-      ? "Local Ollama mode selected: prompts stay on localhost when your local daemon responds."
+      ? isBrowserLocalHost
+        ? "Local Ollama mode selected: prompts stay on localhost when your local daemon responds."
+        : "Self-hosted Ollama mode selected: prompts travel over TLS to the host's Ollama instance (not running inside your browser device)."
       : `Cloud provider (${selectedProvider}) selected: active conversation turns are transmitted over TLS to your backend and ${selectedProvider}; cloud inference is not end-to-end encrypted.`;
 
   return (
@@ -610,7 +619,9 @@ function QuietRoomWorkspace() {
                       {turn.inferenceLocation === "cloud"
                         ? `Cloud · ${turn.providerUsed}`
                         : turn.inferenceLocation === "on_device"
-                        ? "On-device · Ollama"
+                        ? isBrowserLocalHost
+                          ? "Local · Ollama"
+                          : "Self-hosted · Ollama"
                         : "Safe local fallback"}
                       {turn.modeUsed ? ` · ${turn.modeUsed}` : ""}
                     </span>

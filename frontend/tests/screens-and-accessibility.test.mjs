@@ -20,6 +20,8 @@ test("Home page and composer match approved copy and exclude fake voice buttons"
   assert.ok(home.includes("AbortController"));
   assert.ok(home.includes("if (!isAuthenticated)"));
   assert.ok(home.includes("<AuthScreen"));
+  assert.ok(home.includes("Self-hosted · Ollama"));
+  assert.ok(home.includes("messages\n      .slice(-10)"));
   assert.equal(/\bMic\b|webkitSpeechRecognition|MediaRecorder/.test(home), false);
 
   const authScreen = readRel(COMP_DIR, "auth-screen.js");

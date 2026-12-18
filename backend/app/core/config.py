@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:8000",
-        "https://unsaid-eight-mu.vercel.app",
+        "https://unsaid-quiet.vercel.app",
     ]
     SECRET_KEY: str = "CHANGE-ME-IN-PRODUCTION"  # Override via .env
 
@@ -55,11 +55,16 @@ class Settings(BaseSettings):
     # ── Ollama (Optional local, no API key required) ─────────────────────────
     OLLAMA_ENABLED: bool = True
     OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
-    OLLAMA_MODEL: str = "qwen2.5:3b"
-    OLLAMA_CLASSIFIER_MODEL: str = "qwen2.5:3b"
+    OLLAMA_MODEL: str = "gemma3:4b"
+    OLLAMA_CLASSIFIER_MODEL: str = "gemma3:4b"
     OLLAMA_NUM_CTX: int = Field(default=4096, ge=512, le=32768)
-    OLLAMA_MAX_OUTPUT_TOKENS: int = Field(default=512, ge=64, le=4096)
+    OLLAMA_MAX_OUTPUT_TOKENS: int = Field(default=320, ge=64, le=4096)
     OLLAMA_TIMEOUT_SECONDS: float = Field(default=90.0, gt=0.0, le=600.0)
+    OLLAMA_TOP_P: float = Field(default=0.9, gt=0.0, le=1.0)
+    OLLAMA_TOP_K: int = Field(default=40, ge=1, le=200)
+    OLLAMA_REPEAT_PENALTY: float = Field(default=1.18, ge=1.0, le=2.0)
+    OLLAMA_REPEAT_LAST_N: int = Field(default=128, ge=0, le=1024)
+    OLLAMA_THINK: Optional[bool] = False
 
     @field_validator("OLLAMA_BASE_URL")
     @classmethod
@@ -79,7 +84,7 @@ class Settings(BaseSettings):
     LLM_MAX_INPUT_CHARS: int = Field(default=12000, ge=500, le=100000)
     LLM_MAX_OUTPUT_TOKENS: int = Field(default=700, ge=64, le=4096)
     LLM_CLASSIFIER_MAX_OUTPUT_TOKENS: int = Field(default=256, ge=64, le=1024)
-    LLM_TEMPERATURE: float = Field(default=0.6, ge=0.0, le=1.5)
+    LLM_TEMPERATURE: float = Field(default=0.65, ge=0.0, le=1.5)
 
     AUTH_RATE_LIMIT_REQUESTS_PER_MINUTE: int = Field(default=30, ge=5, le=1000)
     LLM_RATE_LIMIT_REQUESTS_PER_MINUTE: int = Field(default=20, ge=1, le=600)

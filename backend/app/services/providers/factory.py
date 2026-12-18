@@ -76,6 +76,11 @@ def create_provider(
             max_retries=cfg.LLM_MAX_RETRIES,
             retry_backoff_seconds=cfg.LLM_RETRY_BACKOFF_SECONDS,
             temperature=cfg.LLM_TEMPERATURE,
+            top_p=cfg.OLLAMA_TOP_P,
+            top_k=cfg.OLLAMA_TOP_K,
+            repeat_penalty=cfg.OLLAMA_REPEAT_PENALTY,
+            repeat_last_n=cfg.OLLAMA_REPEAT_LAST_N,
+            think=cfg.OLLAMA_THINK,
         )
     else:
         raise ProviderUnavailableError(f"Unknown LLM provider '{resolved}'")

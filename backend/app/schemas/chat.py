@@ -16,9 +16,24 @@ CompanionMode = Literal[
 ProviderName = Literal["gemini", "groq", "nvidia", "ollama"]
 
 SupportNeed = Literal["listening", "reflection", "grounding", "practical_guidance", "rehearsal"]
-ConversationalIntent = Literal[
-    "venting", "reflection", "grounding", "practical_guidance", "rehearsal", "presence_only", "unclear"
+ConversationalStrategy = Literal[
+    "active_listening",
+    "emotional_reflection",
+    "gentle_exploration",
+    "perspective_building",
+    "constructive_challenge",
+    "practical_problem_solving",
+    "quiet_presence",
+    "conversation_rehearsal",
+    "grounding",
+    "celebration",
+    "safety_intervention",
 ]
+ConversationalIntent = Literal[
+    "venting", "reflection", "grounding", "practical_guidance", "rehearsal", "presence_only", "celebration", "unclear"
+]
+AdvicePreference = Literal["avoid", "open", "requested", "unspecified"]
+QuestionNecessity = Literal["none", "optional", "clarifying"]
 DetectedLanguage = Literal["en", "hi", "mr", "hinglish", "mixed", "unknown"]
 
 
@@ -77,11 +92,14 @@ class ChatRequest(BaseModel):
 class InternalStrategyPlan(BaseModel):
     """Internal non-diagnostic response plan produced by ECE before styling."""
     strategy_name: str
+    conversational_strategy: ConversationalStrategy = "active_listening"
     primary_goal: str
     pacing: Literal["minimal", "unhurried", "gentle", "steady", "direct"] = "gentle"
     allow_advice: bool = False
     allow_motivational_framing: bool = False
     max_questions: int = Field(default=1, ge=0, le=2)
+    question_necessity: QuestionNecessity = "optional"
+    advice_preference: AdvicePreference = "unspecified"
     avoid: List[str] = Field(default_factory=list)
 
 
@@ -92,7 +110,14 @@ class EmotionalContext(BaseModel):
     emotional_intensity: int = Field(default=2, ge=1, le=5)
     support_need: SupportNeed = "listening"
     support_strategy: str = "listen_and_validate"
+    conversational_strategy: ConversationalStrategy = "active_listening"
     strategy_plan: Optional[InternalStrategyPlan] = None
+    conversation_topic: Optional[str] = None
+    explicit_user_need: Optional[str] = None
+    advice_preference: AdvicePreference = "unspecified"
+    question_necessity: QuestionNecessity = "optional"
+    recent_context_summary: Optional[str] = None
+    questions_already_asked: List[str] = Field(default_factory=list)
     uncertainty: float = Field(default=0.0, ge=0.0, le=1.0)
     is_uncertain: bool = False
     uncertainty_reason: Optional[str] = None

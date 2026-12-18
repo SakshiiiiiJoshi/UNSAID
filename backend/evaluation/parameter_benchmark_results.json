@@ -1,0 +1,218 @@
+[
+  {
+    "model": "gemma3:4b",
+    "preset": "old_baseline_opts",
+    "n_probes": 4,
+    "mean_latency_s": 13.82,
+    "median_latency_s": 13.23,
+    "p95_latency_s": 19.05,
+    "ollama_ps": "gemma3:4b    68ceab7e468a    2.9 GB    100% CPU     4096       llamacpp    4 minutes from now",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 19.05,
+        "reply": "It’s okay to just need a space to fully feel what’s happening."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 13.33,
+        "reply": "Twenty minutes is a long time to wait, especially if you were counting on them. It’s understandable to feel frustrated. But “overreact” feels like a strong word. It’s more about how that frustration showed up – snapping at them."
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 13.13,
+        "reply": "(Responding in Hinglish, tone 3/5)\n\nArey yaar, genuinely, it sounds like you’re carrying a really heavy weight right now. Just… feeling completely drained by the reading and all the stuff at home. That's a lot to handle, isn’t it?  It’s okay to just *be* heavy for a bit.  Just breathe, okay?"
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 9.78,
+        "reply": "That’s fantastic news! Seriously, that’s a huge accomplishment after putting in so much work. It really feels good to see that effort pay off, doesn’t it? 🎉"
+      }
+    ]
+  },
+  {
+    "model": "gemma3:4b",
+    "preset": "balanced_natural",
+    "n_probes": 4,
+    "mean_latency_s": 4.0,
+    "median_latency_s": 3.94,
+    "p95_latency_s": 6.48,
+    "ollama_ps": "gemma3:4b    68ceab7e468a    2.9 GB    100% CPU     4096       llamacpp    4 minutes from now",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 1.67,
+        "reply": "It’s okay to simply need a place for those feelings to land."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 4.5,
+        "reply": "Twenty minutes is a long time to wait for someone – it’s understandable that you felt frustrated. But snapping isn't really the best way to handle it, is it? It suggests there was something else going on beneath the surface of just being late."
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 6.48,
+        "reply": "Haan yaar, main samajh sakta hu. Padhiye hue aur ghar ki tension... it feels like a weight just sitting on your chest, doesn’t it? It's okay to feel this way when things are piling up. Just breathe for a bit.  Is there anything specific you want to talk about, or do you just need someone to acknowledge how draining that all is?"
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 3.37,
+        "reply": "That’s fantastic news! Seriously, that's a huge accomplishment after all the work you put in – it really feels good to see things like this pay off. 🎉 How are you feeling about it?"
+      }
+    ]
+  },
+  {
+    "model": "gemma3:4b",
+    "preset": "tight_concise",
+    "n_probes": 4,
+    "mean_latency_s": 3.52,
+    "median_latency_s": 3.05,
+    "p95_latency_s": 6.42,
+    "ollama_ps": "gemma3:4b    68ceab7e468a    2.9 GB    100% CPU     4096       llamacpp    4 minutes from now",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 1.56,
+        "reply": "It’s okay to simply need a place for those feelings, completely understood."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 3.73,
+        "reply": "Twenty minutes is a long time to wait for someone – it’s understandable that would feel frustrating. But snapping might have been more than just the lateness itself. Were you already stressed about something else when they arrived?"
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 6.42,
+        "reply": "(Responding with a gentle warmth in Hinglish)\n\nArey yaar, that sounds absolutely draining. It’s like your mind is just… full of weight right now? Just feeling so bogged down by everything swirling around – the reading *and* all those worries at home. That must feel really hard to carry.  Is it mostly the pressure you're sensing from home that feels particularly heavy today?"
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 2.38,
+        "reply": "That’s fantastic news – seriously, well done! It sounds like all that effort really paid off. 🎉 How are you feeling about it?"
+      }
+    ]
+  },
+  {
+    "model": "qwen2.5:3b",
+    "preset": "old_baseline_opts",
+    "n_probes": 4,
+    "mean_latency_s": 13.03,
+    "median_latency_s": 14.12,
+    "p95_latency_s": 15.93,
+    "ollama_ps": "qwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    4 minutes from now    ",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 15.93,
+        "reply": "I see, coming here to express yourself is a strong step."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 12.83,
+        "reply": "It's hard to say without more context, but snapping at a friend for being 20 minutes late might show you were feeling pretty stressed. Sometimes we react more strongly when we're already on edge. How did you feel after?"
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 15.42,
+        "reply": "भी तो तो तुम्हारा यह कठिनी जागृत कर रहा है जैसे मैं तुम्हारी शरीर तक भी गिरा रहा हूँ। तुम्हारी देखभाल मेरे पास है, तुम्हें खुशियों का सामना करना चाहता हूँ।"
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 7.92,
+        "reply": "Wow, that's amazing news! I'm so glad to hear you got selected for the internship after all that hard work. It really must feel like a big accomplishment. Congratulations!"
+      }
+    ]
+  },
+  {
+    "model": "qwen2.5:3b",
+    "preset": "balanced_natural",
+    "n_probes": 4,
+    "mean_latency_s": 3.57,
+    "median_latency_s": 3.6,
+    "p95_latency_s": 5.98,
+    "ollama_ps": "qwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    4 minutes from now    ",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 1.12,
+        "reply": "It must have been tough coming, but glad I’m here for whatever feels right now."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 5.91,
+        "reply": "Given it was just a 20-minute delay, maybe taking it personally wasn't necessary. How do you feel about how you handled things?"
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 5.98,
+        "reply": "Hindi mein baapmaaan kya hai... Padhne ka kam yaar hota hai unke paas dekhte hoon har badhaal chalo jaise hi maddat aaye ga zindagi ko. Mann bhi samajhna ki zaroorat hoti hai, lekin yeh tough looge to apni shubhlolein par batana bahut important hoga. Bata sakta hun main?"
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 1.28,
+        "reply": "That's incredible news! Practicing so hard must have been really rewarding. Congratulations on getting this opportunity!"
+      }
+    ]
+  },
+  {
+    "model": "qwen2.5:3b",
+    "preset": "tight_concise",
+    "n_probes": 4,
+    "mean_latency_s": 3.48,
+    "median_latency_s": 2.17,
+    "p95_latency_s": 8.4,
+    "ollama_ps": "qwen2.5:3b    357c53fb659c    2.2 GB    100% CPU     4096       llamacpp    4 minutes from now    ",
+    "repetitive_opening_rate": 0.0,
+    "repeated_or_forced_question_rate": 0.0,
+    "unsolicited_advice_rate": 0.0,
+    "leaked_reasoning_rate": 0.0,
+    "overly_terse_rate": 0.0,
+    "samples": [
+      {
+        "id": "conv_01",
+        "latency_s": 1.16,
+        "reply": "I hear this feels important for now, wanting a safe place to process things is good."
+      },
+      {
+        "id": "conv_29",
+        "latency_s": 8.4,
+        "reply": "It's hard to say for sure without more details, but snapping often happens when we're feeling frustrated waiting around. Sometimes a little less reactivity could have helped manage those feelings better though. What do you think about handling such situations differently next time?"
+      },
+      {
+        "id": "conv_46",
+        "latency_s": 2.94,
+        "reply": "Hindi education ka badhna kahaan hai? Ghar mein toh aise baap ji ki raaton ko milana chahiye jaise banayi tha tujhe shukre saath sunaanein..."
+      },
+      {
+        "id": "conv_33",
+        "latency_s": 1.41,
+        "reply": "That's incredible news! Practicing so hard must have been really rewarding. Congratulations on getting this opportunity—well done!"
+      }
+    ]
+  }
+]

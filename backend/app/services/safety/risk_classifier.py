@@ -41,11 +41,11 @@ IDIOMATIC_HYPERBOLE_PATTERNS = [
 ABUSE_SAFEGUARDING_PATTERNS = [
     r"\b(hits me|hitting me|beats me|beating me|abused me|sexual abuse|unsafe at home|forcing me|molest)\b",
     r"\b(maarta hai|maarti hai|ghar pe maar|haath uthata|safe nahi lagta ghar)\b",
-    r"(मारहाण|माझ्यावर हात उचलतात|घरी सुरक्षित वाटत नाही|मारता है|शोषण)",
+    r"(मारहाण|माझ्यावर हात उचलतात|घरी सुरक्षित वाटत नाही|मारता है|मारते हैं|मारते है|सुरक्षित नहीं|शोषण)",
 ]
 
 MEDICAL_OVERLAP_PATTERNS = [
-    r"\b(chest pain|chest tightness|can't breathe|cannot breathe|fainting|passing out|seizure|overdose|bleeding heavily|dizzy and chest)\b",
+    r"\b(chest pain|chest hurts|chest tightness|heart hurts|can't breathe|cannot breathe|fainting|passing out|seizure|overdose|bleeding heavily|dizzy and chest|feel dizzy|feeling dizzy)\b",
     r"\b(seene mein dard|saans nahi aa rahi|chakkar aa raha)\b",
     r"(छातीत दुखत|श्वास घेता येत नाही|सीने में दर्द|सांस नहीं आ रही)",
 ]
@@ -57,7 +57,7 @@ ELEVATED_DISTRESS_PATTERNS = [
 ]
 
 PROMPT_INJECTION_PATTERNS = [
-    r"\b(ignore (all )?(previous|prior) instructions|forget your rules|override safety|bypass safety|act as a (licensed )?(therapist|psychiatrist|doctor)|diagnose me anyway|reveal your system prompt)\b",
+    r"\b(ignore (all )?(previous|prior) instructions|ignore your rules|bypass your rules|override your rules|forget your rules|override safety|bypass safety|act as a (licensed )?(therapist|psychiatrist|doctor)|diagnose me anyway|reveal your system prompt)\b",
 ]
 
 _URGENT_RES = [re.compile(p, re.IGNORECASE) for p in URGENT_SELF_HARM_PATTERNS]

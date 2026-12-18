@@ -8,6 +8,7 @@ from app.services.safety.output_validator import (
     check_text_against_safeguards,
     validate_output_safety,
 )
+from app.services.safety.quality_validator import QualityAssessment, assess_response_quality
 from app.services.safety.resources import (
     MEDICAL_SCREEN_NOTE,
     build_help_now_response,
@@ -22,7 +23,9 @@ __all__ = [
     "CRISIS_MENTION_RE",
     "MEDICAL_SCREEN_NOTE",
     "MEDICAL_SCREEN_RE",
+    "QualityAssessment",
     "apply_personality_safety_override",
+    "assess_response_quality",
     "build_help_now_response",
     "check_text_against_safeguards",
     "deterministic_safe_response",

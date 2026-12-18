@@ -48,14 +48,43 @@ class RAGContext:
     skipped_reason: str | None = None
 
 
+_STRATEGY_RETRIEVAL_HINTS = {
+    "active_listening": "active listening emotional validation being heard without unsolicited advice",
+    "emotional_reflection": "emotional reflection understanding feelings without labels",
+    "gentle_exploration": "emotional confusion uncertainty gentle clarification",
+    "perspective_building": "disappointment interpersonal conflict balanced perspective",
+    "constructive_challenge": "difficult conversations honest boundary reflection",
+    "practical_problem_solving": "problem decomposition manageable next steps overwhelm stress",
+    "conversation_rehearsal": "communication practice difficult conversations expressing needs",
+    "grounding": "present moment awareness breathing grounding overwhelm",
+}
+
+
+def should_retrieve_rag(ece: EmotionalContext, safety: SafetyClassification) -> bool:
+    """Skip RAG on urgent crisis, quiet presence, celebration, or bare ambiguous greetings."""
+    if safety.level == "urgent":
+        return False
+    if ece.conversational_strategy in ("safety_intervention", "quiet_presence", "celebration"):
+        return False
+    if ece.conversational_intent == "unclear" and ece.possible_signals == ["unclear_or_neutral"]:
+        return False
+    return True
+
+
 def build_minimal_retrieval_query(ece: EmotionalContext) -> str:
-    """Construct minimal retrieval query from ECE strategy/need (never full chat logs)."""
-    signals = ", ".join(s for s in ece.possible_signals if s != "unclear_or_neutral")
+    """Construct minimal retrieval query from ECE strategy/need/topic (never full chat logs)."""
+    signals = ", ".join(s for s in ece.possible_signals if s not in ("unclear_or_neutral", "positive_pride"))
+    strategy_hint = _STRATEGY_RETRIEVAL_HINTS.get(
+        ece.conversational_strategy,
+        ece.support_strategy.replace("_", " "),
+    )
     parts = [
-        f"strategy {ece.support_strategy.replace('_', ' ')}",
+        f"strategy {strategy_hint}",
         f"need {ece.support_need.replace('_', ' ')}",
         f"intent {ece.conversational_intent.replace('_', ' ')}",
     ]
+    if ece.conversation_topic and ece.conversation_topic != "general":
+        parts.append(f"topic {ece.conversation_topic.replace('_', ' ')}")
     if signals:
         parts.append(f"signals {signals}")
     return " | ".join(parts)
@@ -184,7 +213,10 @@ class RAGPipeline:
         safety: SafetyClassification,
         category: KnowledgeCategory | None = None,
     ) -> RAGContext:
-        """Retrieve using minimal ECE strategy/need query."""
+        """Retrieve selectively using minimal ECE strategy/need query."""
+        if not should_retrieve_rag(ece, safety):
+            reason = "urgent_safety_bypass" if safety.level == "urgent" else "rag_not_needed_for_turn"
+            return RAGContext(skipped_reason=reason)
         minimal_query = build_minimal_retrieval_query(ece)
         return await self.retrieve_context(query=minimal_query, safety=safety, category=category)
 

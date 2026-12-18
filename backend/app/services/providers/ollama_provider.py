@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any, AsyncIterator
 from urllib.parse import urlparse
@@ -35,6 +36,14 @@ def ensure_localhost_url(base_url: str) -> str:
     return base_url.rstrip("/")
 
 
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+def _strip_think_blocks(text: str) -> str:
+    """Remove accidental reasoning tags without altering conversational prose."""
+    return _THINK_BLOCK_RE.sub("", text).strip()
+
+
 def _extract_ollama_usage(data: dict[str, Any]) -> TokenUsage:
     prompt_tokens = int(data.get("prompt_eval_count") or 0)
     completion_tokens = int(data.get("eval_count") or 0)
@@ -63,7 +72,12 @@ class OllamaProvider(BaseLLMProvider):
         timeout_seconds: float = 90.0,
         max_retries: int = 1,
         retry_backoff_seconds: float = 0.5,
-        temperature: float = 0.6,
+        temperature: float = 0.65,
+        top_p: float = 0.9,
+        top_k: int = 40,
+        repeat_penalty: float = 1.18,
+        repeat_last_n: int = 128,
+        think: bool | None = False,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         super().__init__(
@@ -78,6 +92,11 @@ class OllamaProvider(BaseLLMProvider):
         self.base_url = ensure_localhost_url(base_url)
         self.num_ctx = num_ctx
         self.max_output_tokens = max_output_tokens
+        self.top_p = top_p
+        self.top_k = top_k
+        self.repeat_penalty = repeat_penalty
+        self.repeat_last_n = repeat_last_n
+        self.think = think
         self._http_client = http_client
 
     @property
@@ -92,6 +111,10 @@ class OllamaProvider(BaseLLMProvider):
     def _build_options(self, *, max_tokens: int, temperature: float) -> dict[str, Any]:
         return {
             "temperature": temperature,
+            "top_p": self.top_p,
+            "top_k": self.top_k,
+            "repeat_penalty": self.repeat_penalty,
+            "repeat_last_n": self.repeat_last_n,
             "num_ctx": self.num_ctx,
             "num_predict": min(max_tokens, self.max_output_tokens),
         }
@@ -151,9 +174,12 @@ class OllamaProvider(BaseLLMProvider):
             "stream": False,
             "options": self._build_options(max_tokens=max_tokens, temperature=self.temperature),
         }
+        if self.think is not None:
+            payload["think"] = self.think
         data = await self._post_chat(payload)
         message = data.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
+        raw_content = message.get("content") if isinstance(message, dict) else None
+        content = _strip_think_blocks(raw_content) if isinstance(raw_content, str) else None
         if not isinstance(content, str) or not content.strip():
             raise ProviderResponseError("ollama returned empty message content")
 
@@ -184,12 +210,15 @@ class OllamaProvider(BaseLLMProvider):
             "stream": True,
             "options": self._build_options(max_tokens=max_tokens, temperature=self.temperature),
         }
+        if self.think is not None:
+            payload["think"] = self.think
         try:
             async with client.stream("POST", url, json=payload) as response:
                 if response.status_code == 404:
                     raise ProviderUnavailableError("ollama model unavailable (HTTP 404)")
                 if response.status_code >= 400:
                     raise ProviderUnavailableError(f"ollama stream error (HTTP {response.status_code})")
+                in_think = False
                 async for line in response.aiter_lines():
                     if not line:
                         continue
@@ -200,7 +229,14 @@ class OllamaProvider(BaseLLMProvider):
                     message = chunk_data.get("message") if isinstance(chunk_data, dict) else None
                     content = message.get("content") if isinstance(message, dict) else None
                     if isinstance(content, str) and content:
-                        yield content
+                        if "<think>" in content:
+                            in_think = True
+                            content = content.split("<think>", 1)[0]
+                        if "</think>" in content:
+                            in_think = False
+                            content = content.split("</think>", 1)[1]
+                        if not in_think and content:
+                            yield content
                     if isinstance(chunk_data, dict) and chunk_data.get("done") is True:
                         break
         except httpx.TimeoutException as exc:
