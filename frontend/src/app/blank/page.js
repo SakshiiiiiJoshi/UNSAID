@@ -54,7 +54,7 @@ export default function BlankModePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setStarter(LOCAL_PREVIEW_DECK);
       return;
     }
@@ -84,7 +84,7 @@ export default function BlankModePage() {
       .filter(Boolean)
       .join(" — ");
 
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       const offlinePrompt =
         toolId === "stay_with_me"
           ? "You do not have to write a single word. Breathe slowly; stay as long as feels steady."

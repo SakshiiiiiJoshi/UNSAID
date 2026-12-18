@@ -112,7 +112,7 @@ export default function ConversationGymPage() {
   const handlePractice = async (event) => {
     event.preventDefault();
     setError("");
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setError("Sign in to rehearse live with the UNSAID backend.");
       return;
     }
@@ -283,7 +283,7 @@ export default function ConversationGymPage() {
               value={userMessage}
               onChange={(e) => setUserMessage(e.target.value)}
               caretClassName="left-3.5 top-[15px]"
-              idlePaddingClass="pl-6"
+              idlePaddingClass="pl-[19px]"
               placeholder="Write your opening line or response..."
               className="w-full rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-input)] p-3.5 text-sm leading-relaxed text-[var(--foreground)] placeholder:text-[var(--text-muted)]"
             />

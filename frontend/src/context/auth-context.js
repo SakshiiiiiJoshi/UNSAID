@@ -7,6 +7,7 @@ import {
   fetchCurrentUser,
   fetchHealth,
   loginUser,
+  logoutUser,
   registerUser,
   updateUserPreferences,
 } from "@/lib/api-client";
@@ -218,16 +219,11 @@ export function AuthProvider({ children }) {
     setOnboardedState(readSessionValue(SESSION_ONBOARDED_KEY, "false") === "true");
 
     const existingToken = readSessionValue(SESSION_TOKEN_KEY, null);
-    if (!existingToken) {
-      setAuthLoading(false);
-      refreshHealth();
-      return () => {
-        window.removeEventListener("online", handleOnline);
-        window.removeEventListener("offline", handleOffline);
-      };
+    if (existingToken) {
+      setToken(existingToken);
     }
 
-    setToken(existingToken);
+    // Check active session via Bearer token OR persistent HttpOnly session cookie
     fetchCurrentUser(existingToken)
       .then((profile) => {
         setUser(profile);
@@ -381,7 +377,8 @@ export function AuthProvider({ children }) {
     [login]
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    await logoutUser().catch(() => {});
     writeSessionValue(SESSION_TOKEN_KEY, null);
     setToken(null);
     setUser(null);
@@ -392,7 +389,7 @@ export function AuthProvider({ children }) {
 
   const savePreferences = useCallback(
     async (prefs) => {
-      if (!token) {
+      if (!user) {
         throw new ApiError("Sign in to save preferences to your account.", 401, false);
       }
       const updated = await updateUserPreferences(token, prefs);
@@ -403,14 +400,14 @@ export function AuthProvider({ children }) {
       }
       return updated;
     },
-    [token]
+    [token, user]
   );
 
   const value = useMemo(
     () => ({
       token,
       user,
-      isAuthenticated: Boolean(token && user),
+      isAuthenticated: Boolean(user),
       authLoading,
       isOffline: isOffline || !backendReachable,
       browserOffline: isOffline,

@@ -310,3 +310,32 @@ async def test_auth_rate_limiting_blocks_brute_force(async_client: httpx.AsyncCl
         json={"username": "nonexistent_synthetic", "password": "wrong_password_123"},
     )
     assert limited.status_code == 429
+
+
+@pytest.mark.anyio
+async def test_persistent_httponly_cookie_session_until_explicit_logout(async_client: httpx.AsyncClient):
+    reg = await async_client.post(
+        "/api/v1/users/register",
+        json={"username": "cookie_user_1", "password": "synthetic_password_123"},
+    )
+    assert reg.status_code == 201
+
+    login = await async_client.post(
+        "/api/v1/users/login",
+        json={"username": "cookie_user_1", "password": "synthetic_password_123"},
+    )
+    assert login.status_code == 200
+    assert "unsaid_session" in login.cookies
+
+    # Works without Bearer header using persisted browser cookie
+    me_cookie = await async_client.get("/api/v1/users/me")
+    assert me_cookie.status_code == 200
+    assert me_cookie.json()["username"] == "cookie_user_1"
+
+    # Explicit logout clears the persistent cookie
+    out = await async_client.post("/api/v1/users/logout")
+    assert out.status_code == 200
+    assert out.json()["logged_out"] is True
+
+    me_after = await async_client.get("/api/v1/users/me")
+    assert me_after.status_code == 401

@@ -77,7 +77,7 @@ export default function CheckInPage() {
   const [error, setError] = useState("");
 
   const loadAuthorizedWeather = useCallback(async () => {
-    if (!isAuthenticated || !token) return;
+    if (!isAuthenticated) return;
     setLoadingPatterns(true);
     try {
       const [patternData, checkInRows] = await Promise.all([
@@ -116,7 +116,7 @@ export default function CheckInPage() {
       setHelpOpen(true);
     }
 
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setError("Sign in to submit check-ins to your backend. Help Now stays open anytime.");
       return;
     }
@@ -144,7 +144,7 @@ export default function CheckInPage() {
   };
 
   const handleDeleteRow = async (id) => {
-    if (!token) return;
+    if (!isAuthenticated) return;
     try {
       await deleteCheckIn(token, id);
       await loadAuthorizedWeather();
@@ -154,7 +154,7 @@ export default function CheckInPage() {
   };
 
   const handleClearHistory = async () => {
-    if (!token) return;
+    if (!isAuthenticated) return;
     try {
       await clearCheckInHistory(token);
       setHistory([]);

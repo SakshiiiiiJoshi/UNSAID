@@ -86,7 +86,12 @@ export function AuthScreen({ redirectTo = null }) {
       }
     } catch (err) {
       const msg = err?.message || "Authentication could not be completed.";
-      if (err?.status === 401 && mode === "login") {
+      if (err?.status === 409 && mode === "register") {
+        setMode("login");
+        setSubmitError(
+          "An account with that username already exists — switched you to Sign in below."
+        );
+      } else if (err?.status === 401 && mode === "login") {
         setSubmitError(
           `${msg}. If you haven't created an account yet, tap "Create account" above first.`
         );
@@ -112,7 +117,7 @@ export function AuthScreen({ redirectTo = null }) {
           Welcome back, {user.username}
         </h1>
         <p className="text-sm text-[var(--text-secondary)]">
-          Your session stays inside this browser tab and clears cleanly when you sign out.
+          You stay signed in on this browser until you click Sign out. Active chats remain temporary unless you save them.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Button asChild>

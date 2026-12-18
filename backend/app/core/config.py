@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "UNSAID API"
     VERSION: str = "0.1.0"
     API_V1_STR: str = "/api/v1"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=120, ge=5, le=10080)
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=43200, ge=5, le=129600)
     BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",

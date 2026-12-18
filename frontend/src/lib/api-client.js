@@ -148,6 +148,7 @@ export async function apiRequest(path, options = {}) {
   try {
     response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...rest,
+      credentials: "include",
       headers: requestHeaders,
       signal: controller.signal,
     });
@@ -208,6 +209,16 @@ export function loginUser(username, password) {
   return apiRequest("/api/v1/users/login", {
     method: "POST",
     body: JSON.stringify({ username, password }),
+  });
+}
+
+/**
+ * Clear persistent HttpOnly session cookie on server.
+ * @returns {Promise<{logged_out: boolean}>}
+ */
+export function logoutUser() {
+  return apiRequest("/api/v1/users/logout", {
+    method: "POST",
   });
 }
 
@@ -460,13 +471,17 @@ export function clearCheckInHistory(token) {
  */
 export async function streamChatMessage(token, payload, { onChunk, signal } = {}) {
   let response;
+  const streamHeaders = {
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    streamHeaders.Authorization = `Bearer ${token}`;
+  }
   try {
     response = await fetch(`${getApiBaseUrl()}/api/v1/chat/stream`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      credentials: "include",
+      headers: streamHeaders,
       body: JSON.stringify(payload),
       signal,
     });

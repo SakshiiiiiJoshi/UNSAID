@@ -2,11 +2,11 @@ from collections import defaultdict, deque
 import hashlib
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.dependencies import get_current_user
+from app.api.dependencies import SESSION_COOKIE_NAME, get_current_user
 from app.core.config import settings
 from app.core.exceptions import InvalidCredentials
 from app.core.security import create_access_token, get_password_hash, verify_password
@@ -91,9 +91,10 @@ async def register(
 async def login(
     credentials: UserLogin,
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db),
 ):
-    """Authenticate and return a JWT."""
+    """Authenticate, return a JWT, and set a persistent HttpOnly session cookie."""
     auth_rate_limiter.check_or_raise(request)
     result = await db.execute(select(User).where(User.username == credentials.username))
     user = result.scalar_one_or_none()
@@ -101,7 +102,37 @@ async def login(
         raise InvalidCredentials()
 
     token = create_access_token(subject=user.id)
+    is_https = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto", "").lower() == "https"
+    )
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
     return Token(access_token=token)
+
+
+@router.post("/logout", status_code=200)
+async def logout(request: Request, response: Response):
+    """Explicitly end the persistent browser session cookie."""
+    is_https = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto", "").lower() == "https"
+    )
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        samesite="lax",
+        secure=is_https,
+        httponly=True,
+    )
+    return {"logged_out": True}
 
 
 @router.get("/me", response_model=UserOut)

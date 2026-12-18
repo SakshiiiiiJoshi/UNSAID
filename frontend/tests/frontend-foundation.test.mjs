@@ -152,6 +152,7 @@ test("sendChatMessage sends expected payload without embedding API keys", async 
     });
     assert.equal(res.reply, "I am here.");
     const sentHeaders = JSON.stringify(calls[0].init.headers);
+    assert.equal(calls[0].init.credentials, "include");
     assert.ok(!sentHeaders.includes("GEMINI_API_KEY"));
     assert.ok(!sentHeaders.includes("GROQ_API_KEY"));
     assert.ok(!sentHeaders.includes("NVIDIA_API_KEY"));

@@ -81,7 +81,7 @@ export const Input = React.forwardRef(function Input(
       {showIdleCaret ? (
         <span
           aria-hidden="true"
-          className="typing-caret-idle absolute left-4 top-1/2 -translate-y-1/2"
+          className="typing-caret-idle absolute left-3.5 top-1/2 -translate-y-1/2"
         />
       ) : null}
       <input
@@ -94,7 +94,7 @@ export const Input = React.forwardRef(function Input(
         onChange={handleChange}
         className={cn(
           "flex min-h-[46px] w-full rounded-[var(--radius-sm)] border border-[var(--border-hairline)] bg-[var(--surface-input)] px-4 py-2.5 text-base text-[var(--foreground)] placeholder:text-[var(--text-muted)] transition-colors focus-visible:border-[var(--lavender)]/60 disabled:cursor-not-allowed disabled:opacity-45",
-          showIdleCaret ? "pl-[26px]" : "",
+          showIdleCaret ? "pl-[19px]" : "",
           className
         )}
         {...props}
@@ -107,7 +107,7 @@ export const Textarea = React.forwardRef(function Textarea(
   {
     className,
     caretClassName = "left-4 top-[17px]",
-    idlePaddingClass = "pl-[26px]",
+    idlePaddingClass = "pl-[21px]",
     value,
     onFocus,
     onBlur,

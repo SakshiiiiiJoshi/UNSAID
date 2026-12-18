@@ -95,7 +95,7 @@ export default function MemoryVaultPage() {
   const [confirmDialog, setConfirmDialog] = useState(null);
 
   const loadVault = useCallback(async () => {
-    if (!isAuthenticated || !token) return;
+    if (!isAuthenticated) return;
     setLoading(true);
     setError("");
     try {
@@ -218,7 +218,7 @@ export default function MemoryVaultPage() {
     event.preventDefault();
     const trimmed = note.trim();
     if (!trimmed) return;
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setError("Sign in first to save notes.");
       return;
     }
@@ -283,7 +283,7 @@ export default function MemoryVaultPage() {
 
   const handleSaveEdit = async (event) => {
     event.preventDefault();
-    if (!editingItem || !token || !vaultUnlockedState) return;
+    if (!editingItem || !isAuthenticated || !vaultUnlockedState) return;
     const trimmed = editNote.trim();
     if (!trimmed) return;
 
@@ -325,7 +325,7 @@ export default function MemoryVaultPage() {
   };
 
   const executeConfirmedDelete = async (useCryptoDeleteOverride = false) => {
-    if (!confirmDialog || !token) return;
+    if (!confirmDialog || !isAuthenticated) return;
     setError("");
     try {
       const destroyKey = Boolean(useCryptoDeleteOverride || confirmDialog.useCryptoDelete);
@@ -366,7 +366,7 @@ export default function MemoryVaultPage() {
   };
 
   const handlePurgeExpired = async () => {
-    if (!token) return;
+    if (!isAuthenticated) return;
     try {
       const res = await triggerPurgeExpiredMemories(token);
       setStatusBanner(`Cleaned up ${res?.purged_count || 0} expired note(s).`);
@@ -706,7 +706,7 @@ export default function MemoryVaultPage() {
                               value={editNote}
                               onChange={(e) => setEditNote(e.target.value)}
                               caretClassName="left-3 top-[13px]"
-                              idlePaddingClass="pl-[22px]"
+                              idlePaddingClass="pl-[17px]"
                               className="w-full min-w-[240px] rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--surface-input)] p-3 text-base text-[var(--foreground)]"
                             />
                             <div className="flex flex-wrap gap-3 text-sm">

@@ -560,23 +560,20 @@ textarea {
 
 .typing-caret-idle {
   display: inline-block;
-  width: 2px;
-  height: 1.15em;
+  width: 1.5px;
+  height: 1.12em;
   border-radius: 9999px;
   background-color: var(--lavender);
-  opacity: 0.9;
+  opacity: 0.92;
   pointer-events: none;
 }
 
 @keyframes typingCaretBlink {
-  0%, 45% {
-    opacity: 0.95;
+  0%, 100% {
+    opacity: 0.92;
   }
-  50%, 95% {
-    opacity: 0.12;
-  }
-  100% {
-    opacity: 0.95;
+  50% {
+    opacity: 0.1;
   }
 }
 
@@ -601,6 +598,6 @@ textarea {
   }
 
   html:not([data-reduce-motion="true"]) .typing-caret-idle {
-    animation: typingCaretBlink 1.05s steps(1, end) infinite;
+    animation: typingCaretBlink 1.15s ease-in-out infinite;
   }
 }

@@ -155,7 +155,7 @@ function QuietRoomWorkspace() {
   }, [draft]);
 
   const loadUnlockedVaultMemories = async () => {
-    if (!isAuthenticated || !token || !vaultUnlocked || !vaultUnlockedState) return;
+    if (!isAuthenticated || !vaultUnlocked || !vaultUnlockedState) return;
     setLoadingMemories(true);
     try {
       const items = await fetchMemories(token);
@@ -228,7 +228,7 @@ function QuietRoomWorkspace() {
     handleNewSession();
     setSelectedMemoryIds([]);
     setMemoryConsentAck(false);
-    if (isAuthenticated && token) {
+    if (isAuthenticated) {
       try {
         await discardChatSession(token);
         setDiscardNotice("Session discarded from memory and logged to your Privacy Receipt.");
@@ -249,7 +249,7 @@ function QuietRoomWorkspace() {
     setAuthNotice(false);
     setDiscardNotice("");
 
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated) {
       setAuthNotice(true);
       return;
     }
@@ -801,8 +801,8 @@ function ComposerSurface({
                 onSubmit(e);
               }
             }}
-            caretClassName="left-0 top-[5px]"
-            idlePaddingClass="pl-2.5"
+            caretClassName="left-0 top-[4px]"
+            idlePaddingClass="pl-[5px]"
             placeholder="Start anywhere. It doesn't have to make sense yet."
             className="w-full resize-none bg-transparent text-base leading-relaxed text-[var(--foreground)] placeholder:text-[var(--text-placeholder)] focus:outline-none sm:text-[17px]"
           />
